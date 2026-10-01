@@ -12,7 +12,7 @@
 /*
 The communication protocol, see https://github.com/aausat/C3-351-yagi-control/blob/hamlib/ESP32/GS_easycomm2_controller/GS_easycomm2_controller.ino
 
-RPI <-> ESP32 uses the easycomm2 standard for communication (see https://jensd.dk/doc/yaesu/ for explanation).
+RPI <-> PICO2 uses the easycomm2 standard for communication (see https://jensd.dk/doc/yaesu/ for explanation).
 The following commands are implemented:
 Command           Meaning                     Parameters
 -------           --------                    --------
