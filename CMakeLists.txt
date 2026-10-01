@@ -59,6 +59,8 @@ target_sources(ground_station PRIVATE
     Application/serial/serial_tasks.cpp
     Application/led/led_tasks.cpp
     Application/queues/led_queue.cpp
+    Application/motor/motor.cpp
+    Application/stuPID/stuPID.cpp
 )
 
 target_include_directories(ground_station PRIVATE
