@@ -61,6 +61,7 @@ target_sources(ground_station PRIVATE
     Application/queues/led_queue.cpp
     Application/motor/motor.cpp
     Application/stuPID/stuPID.cpp
+    Application/serial/easycom.cpp
 )
 
 target_include_directories(ground_station PRIVATE

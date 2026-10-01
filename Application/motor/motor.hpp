@@ -12,10 +12,10 @@ private:
     std::uint32_t _frequency;
     std::uint16_t _wrap = 1999; // 2000 individual pwm levels - gives a max freq = 70000 Hz
 
-    uint _forwardChannel;
-    uint _forwardSlice;
-    uint _reverseChannel;
-    uint _reverseSlice;
+    unsigned int _forwardChannel;
+    unsigned int _forwardSlice;
+    unsigned int _reverseChannel;
+    unsigned int _reverseSlice;
 
 public:
     motor(

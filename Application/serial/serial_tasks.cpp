@@ -10,6 +10,7 @@
 #include "task.h"
 
 #include "queues/led_queue.hpp"
+#include "serial/easycom.hpp"
 
 void serialRecieveTask(void *p);
 
@@ -62,7 +63,9 @@ void serialRecieveTask(void *p)
 
             xQueueSend(ledDutyQueue, &dutyValue, 0);
 
-            printf("PWM duty: %d%%\n", duty);
+            //printf("PWM duty: %d%%\n", duty);
+            handleInput(buffer, idx);
+
             idx = 0;
         }
         else if (idx < BUFSIZE -1)
