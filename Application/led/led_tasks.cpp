@@ -10,6 +10,7 @@
 #include "stdio.h"
 
 #include "queues/led_queue.hpp"
+#include "config.hpp"
 
 constexpr uint LED_PIN = PICO_DEFAULT_LED_PIN;
 
@@ -19,7 +20,14 @@ void setupLed(void)
 {
     printf("setting up led tasks\n");
     TaskHandle_t task;
-    xTaskCreate(ledBlinkTask, "LedThread", 1024, NULL, (tskIDLE_PRIORITY + 1UL), &task);
+    xTaskCreate(
+        ledBlinkTask,
+        "LedThread",
+        config::task::led::stack,
+        NULL,
+        config::task::led::priority,
+        &task
+    );
 }
 
 void ledBlinkTask(void *params)
@@ -36,6 +44,8 @@ void ledBlinkTask(void *params)
 
     uint8_t duty = 100;
 
+    TickType_t lastWake = xTaskGetTickCount();
+
     while(1)
     {
         uint8_t newDuty;
@@ -48,9 +58,9 @@ void ledBlinkTask(void *params)
         uint16_t level = (duty * 999) / 100;
 
         pwm_set_chan_level(slice, channel, level);
-        vTaskDelay(pdMS_TO_TICKS(500));
+        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(500));
 
         pwm_set_chan_level(slice, channel, 0);
-        vTaskDelay(pdMS_TO_TICKS(500));
+        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(500));
     }
 }

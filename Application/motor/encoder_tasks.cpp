@@ -72,9 +72,9 @@ void setupEncoder(void)
     xTaskCreate(
         encoderSampleTask,
         "EncoderThread",
-        1024,
+        config::task::encoder::stack,
         NULL,
-        tskIDLE_PRIORITY + 3UL,
+        config::task::encoder::priority,
         &task
     );
 

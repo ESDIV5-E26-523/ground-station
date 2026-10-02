@@ -11,6 +11,7 @@
 
 #include "queues/led_queue.hpp"
 #include "serial/easycom.hpp"
+#include "config.hpp"
 
 void serialRecieveTask(void *p);
 
@@ -21,9 +22,9 @@ void setupSerial(void)
     xTaskCreate(
         serialRecieveTask,
         "SerialThread",
-        1024,
+        config::task::serial::stack,
         NULL,
-        tskIDLE_PRIORITY + 2UL,
+        config::task::serial::priority,
         &task
     );
 }

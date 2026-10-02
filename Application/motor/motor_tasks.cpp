@@ -20,10 +20,10 @@ void setupMotor(void)
     TaskHandle_t task;
     xTaskCreate(
         motorControlTask,
-        "EncoderThread",
-        1024,
+        "MotorThread",
+        config::task::motor::stack,
         NULL,
-        tskIDLE_PRIORITY + 1UL,
+        config::task::motor::priority,
         &task
     );
 }

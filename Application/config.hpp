@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+#include "task.h"
+
 namespace config
 {
     namespace version
@@ -40,4 +42,34 @@ namespace config
         constexpr std::uint32_t sampleTimeMs = 500;
     } // namespace encoder
 
+    // all config related to tasks
+    namespace task
+    {
+        namespace motor
+        {
+            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 2;
+            constexpr std::uint32_t stack = 1024;
+        } // namespace motor
+
+        namespace encoder
+        {
+            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 2;
+            constexpr std::uint32_t stack = 1024;
+        } // namespace encoder
+        
+        namespace serial
+        {
+            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 1;
+            constexpr std::uint32_t stack = 1024;
+        } // namespace serial
+
+        // Prime candidate to be removed in future
+        namespace led
+        {
+            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 0;
+            constexpr std::uint32_t stack = 1024;
+        } // namespace led
+        
+    } // namespace task
+    
 } // namespace config
