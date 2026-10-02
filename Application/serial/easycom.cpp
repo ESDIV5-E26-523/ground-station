@@ -7,6 +7,8 @@
 
 #include "stdio.h"
 
+#include "motor/encoder_tasks.hpp"
+#include "queues/set_point_queue.hpp"
 #include "config.hpp"
 
 /*
@@ -87,17 +89,24 @@ void cmd_stopAutoTrack(const char* arg, size_t len)
     printf("Stopping autotrack of satellite\n");
 }
 
+EncoderPosition setPoint = {0,0};
+
+// todo read float and either send floats or convert flaot to setPoint
 void cmd_setAzimuth(const char* arg, size_t len)
 {
-    double newAzimuth = std::atof(arg);
-    printf("setting azimuth to %.1f deg\n", newAzimuth);
-    //todo send new azimuth angle to motor control task using queue
+    std::int32_t newAzimuth = std::atoi(arg);
+    printf("setting azimuth to %i deg\n", newAzimuth);
+    setPoint.azi = newAzimuth;
+    xQueueOverwrite(setPointQueue, &setPoint);
 }
+
+// todo read float and either send floats or convert flaot to setPoint
 void cmd_setElevation(const char* arg, size_t len)
 {
-    double newElevation = std::atof(arg);
-    printf("setting elevation to %.1f deg\n", newElevation);
-    //todo send new elevation angle to motor control task using queue
+    std::int32_t newElevation = std::atoi(arg);
+    printf("setting elevation to %i deg\n", newElevation);
+    setPoint.ele = newElevation;
+    xQueueOverwrite(setPointQueue, &setPoint);
 }
 
 void cmd_getVersion(const char* arg, size_t len)

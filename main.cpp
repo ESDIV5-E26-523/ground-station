@@ -7,7 +7,10 @@
 
 #include "serial/serial_tasks.hpp"
 #include "led/led_tasks.hpp"
+#include "motor/encoder_tasks.hpp"
+#include "motor/motor_tasks.hpp"
 #include "queues/led_queue.hpp"
+#include "queues/set_point_queue.hpp"
 
 int main()
 {
@@ -32,8 +35,24 @@ int main()
         }
     }
 
+    setPointQueue = xQueueCreate(
+        1,
+        sizeof(EncoderPosition)
+    );
+
+    if (setPointQueue == nullptr)
+    {
+        printf("oh and no. led q is ded\n");
+        while(1)
+        {
+            tight_loop_contents();
+        }
+    }
+
     setupSerial();
     setupLed();
+    setupEncoder();
+    setupMotor();
 
     vTaskStartScheduler();
 
