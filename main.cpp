@@ -6,7 +6,7 @@
 #include "task.h"
 
 #include "serial/serial_tasks.hpp"
-#include "motor/encoder_tasks.hpp"
+#include "encoder/encoder_tasks.hpp"
 #include "motor/motor_tasks.hpp"
 #include "queues/queue_create.hpp"
 

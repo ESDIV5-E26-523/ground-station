@@ -3,7 +3,7 @@
 #include <cstdint>
 
 #include "stuPID/stuPID.hpp"
-#include "motor/encoder_tasks.hpp"
+#include "encoder/encoder_tasks.hpp"
 
 struct MotorCommand
 {

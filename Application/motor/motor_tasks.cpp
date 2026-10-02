@@ -6,7 +6,7 @@
 #include "task.h"
 
 #include "motor/motor.hpp"
-#include "motor/encoder_tasks.hpp"
+#include "encoder/encoder_tasks.hpp"
 #include "stuPID/stuPID.hpp"
 #include "queues/motor_cmd_queue.hpp"
 #include "config.hpp"

@@ -7,7 +7,7 @@
 
 #include "stdio.h"
 
-#include "motor/encoder_tasks.hpp"
+#include "encoder/encoder_tasks.hpp"
 #include "queues/motor_cmd_queue.hpp"
 #include "config.hpp"
 

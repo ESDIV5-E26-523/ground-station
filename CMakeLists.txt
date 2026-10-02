@@ -62,7 +62,7 @@ target_sources(ground_station PRIVATE
     Application/queues/queue_create.cpp
     Application/motor/motor.cpp
     Application/motor/motor_tasks.cpp
-    Application/motor/encoder_tasks.cpp
+    Application/encoder/encoder_tasks.cpp
     Application/stuPID/stuPID.cpp
 )
 
