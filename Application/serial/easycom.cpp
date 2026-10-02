@@ -48,6 +48,9 @@ void cmd_setElevation(const char* arg, size_t len);
 
 void cmd_getVersion(const char* arg, size_t len);
 
+void cmd_setAzimuthPID(const char* arg, size_t len);
+void cmd_setElevationPID(const char* arg, size_t len);
+
 void cmd_listCommands(const char* arg, size_t len);
 
 void cmd_notImplemented(const char* arg, size_t len);
@@ -75,8 +78,8 @@ constexpr std::array cmdTable{
     Command{"VE", cmd_getVersion},
     Command{"AC", cmd_notImplemented},
     Command{"PP", cmd_notImplemented},
-    Command{"PAZ", cmd_notImplemented},
-    Command{"PEL", cmd_notImplemented},
+    Command{"PAZ", cmd_setAzimuthPID},
+    Command{"PEL", cmd_setElevationPID},
     Command{"HH", cmd_listCommands},
 };
 
@@ -99,9 +102,9 @@ EncoderPosition setPoint = {0,0};
 // todo read float and either send floats or convert flaot to setPoint
 void cmd_setAzimuth(const char* arg, size_t len)
 {
-    std::int32_t newAzimuth = std::atoi(arg);
-    printf("setting azimuth to %i deg\n", newAzimuth);
-    setPoint.azi = newAzimuth;
+    double newAzimuth = std::atof(arg);
+    printf("setting target azimuth to %.1f deg\n", newAzimuth);
+    setPoint.azi = (std::uint32_t)newAzimuth*config::encoder::AZI_PULSE_PER_DEG;
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
         .position = setPoint,
@@ -114,9 +117,9 @@ void cmd_setAzimuth(const char* arg, size_t len)
 // todo read float and either send floats or convert flaot to setPoint
 void cmd_setElevation(const char* arg, size_t len)
 {
-    std::int32_t newElevation = std::atoi(arg);
-    printf("setting elevation to %i deg\n", newElevation);
-    setPoint.ele = newElevation;
+    double newElevation = std::atof(arg);
+    printf("setting target elevation to %.1f deg\n", newElevation);
+    setPoint.ele = (std::uint32_t)newElevation*config::encoder::ELE_PULSE_PER_DEG;
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
         .position = setPoint,
@@ -130,6 +133,83 @@ void cmd_getVersion(const char* arg, size_t len)
 {
     printf("Version: %u.%u.%u\n", config::version::mayor, config::version::minor, config::version::bugfix);
 }
+
+void cmd_setAzimuthPID(const char* arg, size_t len)
+{
+    if (len != 17)
+    {
+        printf("wrong amount of arguments, got %u\n", len);
+        printf("Usage: 'PAZpp.pp ii.ii dd.dd'\n");
+        return;
+    }
+
+    char buffer[6];
+    memcpy(buffer, arg + 0, 5);
+    buffer[5] = '\0';
+    double kp = std::atof(buffer);
+
+    memcpy(buffer, arg + 6, 5);
+    buffer[5] = '\0';
+    double ki = std::atof(buffer);
+
+    memcpy(buffer, arg + 12, 5);
+    buffer[5] = '\0';
+    double kd = std::atof(buffer);
+
+    printf("Kp: %f Ki: %f Kd: %f\n", kp, ki, kd);
+
+    PIDConfig p = {
+        .Kp = kp,
+        .Ki = ki,
+        .Kd = kd
+    };
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetAziPID,
+        .pid = p
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
+}
+
+void cmd_setElevationPID(const char* arg, size_t len)
+{
+    if (len != 17)
+    {
+        printf("wrong amount of arguments, got %u\n", len);
+        printf("Usage: 'PELpp.pp ii.ii dd.dd'\n");
+        return;
+    }
+
+    char buffer[6];
+    memcpy(buffer, arg + 0, 5);
+    buffer[5] = '\0';
+    double kp = std::atof(buffer);
+
+    memcpy(buffer, arg + 6, 5);
+    buffer[5] = '\0';
+    double ki = std::atof(buffer);
+
+    memcpy(buffer, arg + 12, 5);
+    buffer[5] = '\0';
+    double kd = std::atof(buffer);
+
+    printf("Kp: %f Ki: %f Kd: %f\n", kp, ki, kd);
+
+    PIDConfig p = {
+        .Kp = kp,
+        .Ki = ki,
+        .Kd = kd
+    };
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetElePID,
+        .pid = p
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
+}
+
 
 void cmd_listCommands(const char* arg, size_t len)
 {

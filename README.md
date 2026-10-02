@@ -13,10 +13,10 @@ git submodule update --init --recursive
 Some things that i know right now that needs to be implemented:
 
 - [x] FreeRTOS for real time shenanigans
-- [ ] Output PWM to control motor speed
-- [ ] Read rotary encoder to get motor position
-- [ ] PID controller to get to a given position
-- [ ] Set target AZI/ELE over Serial
+- [x] Output PWM to control motor speed
+- [x] Read rotary encoder to get motor position
+- [x] PID controller to get to a given position
+- [x] Set target AZI/ELE over Serial
     - [ ] Implement EASYCOM standard [see github](https://github.com/aausat/cansat_antenna_arm/blob/main/ESP-firmware/src/task_serial.cpp)
 - [ ] Update PID parameters over Serial
 - [ ] Store PID parameters in non-volatile memory

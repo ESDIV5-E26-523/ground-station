@@ -52,6 +52,9 @@ void motorControlTask(void *p)
     azi.init();
     ele.init();
 
+    aziPID.setPoint(0);
+    elePID.setPoint(0);
+
     TickType_t lastWake = xTaskGetTickCount();
 
     while(1)
@@ -91,8 +94,10 @@ void motorControlTask(void *p)
 
         // set the speed equal to "how far" the pid says we are from the correct position
         // todo replace with actual speed calculation
+        taskENTER_CRITICAL();
         azi.setSpeed((std::int16_t)aziResult);
         ele.setSpeed((std::int16_t)eleResult);
+        taskEXIT_CRITICAL();
 
         xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::encoder::sampleTimeMs));
     }

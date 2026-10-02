@@ -36,9 +36,13 @@ namespace config
         //TODO figure out correct pins
         constexpr std::uint32_t AZI_A =     8;
         constexpr std::uint32_t AZI_B =     9;
+        constexpr std::uint32_t AZI_PULSE_PER_ROT = 1800; // 0.2 degrees per pulse //todo double-check number
+        constexpr std::uint32_t AZI_PULSE_PER_DEG = AZI_PULSE_PER_ROT/360;
 
         constexpr std::uint32_t ELE_A =     10;
         constexpr std::uint32_t ELE_B =     11;
+        constexpr std::uint32_t ELE_PULSE_PER_ROT = 1800; // 0.2 degrees per pulse //todo double-check number
+        constexpr std::uint32_t ELE_PULSE_PER_DEG = ELE_PULSE_PER_ROT/360;
 
         constexpr std::uint32_t sampleTimeMs = 500;
     } // namespace encoder
@@ -63,13 +67,6 @@ namespace config
             constexpr UBaseType_t priority = tskIDLE_PRIORITY + 1;
             constexpr std::uint32_t stack = 1024;
         } // namespace serial
-
-        // Prime candidate to be removed in future
-        namespace led
-        {
-            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 0;
-            constexpr std::uint32_t stack = 1024;
-        } // namespace led
         
     } // namespace task
     
