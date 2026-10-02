@@ -2,6 +2,7 @@
 
 #include <cstdint>
 
+#include "FreeRTOS.h"
 #include "task.h"
 
 namespace config

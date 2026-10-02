@@ -13,6 +13,14 @@
 
 #include <cstdint>
 
+struct PIDConfig
+{
+    double Kp;
+    double Ki;
+    double Kd;
+};
+
+
 class stuPID
 {
 private:

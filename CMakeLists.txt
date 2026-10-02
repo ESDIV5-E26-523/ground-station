@@ -58,9 +58,8 @@ target_sources(ground_station PRIVATE
     # FreeRTOS_port/cppMemory.cpp
     Application/serial/serial_tasks.cpp
     Application/serial/easycom.cpp
-    Application/led/led_tasks.cpp
-    Application/queues/led_queue.cpp
-    Application/queues/set_point_queue.cpp
+    Application/queues/motor_cmd_queue.cpp
+    Application/queues/queue_create.cpp
     Application/motor/motor.cpp
     Application/motor/motor_tasks.cpp
     Application/motor/encoder_tasks.cpp

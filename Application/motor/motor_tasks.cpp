@@ -4,12 +4,11 @@
 
 #include "FreeRTOS.h"
 #include "task.h"
-#include "queue.h"
 
 #include "motor/motor.hpp"
 #include "motor/encoder_tasks.hpp"
 #include "stuPID/stuPID.hpp"
-#include "queues/set_point_queue.hpp"
+#include "queues/motor_cmd_queue.hpp"
 #include "config.hpp"
 
 void motorControlTask(void *p);
@@ -53,18 +52,36 @@ void motorControlTask(void *p)
     azi.init();
     ele.init();
 
-    EncoderPosition setPoint{0,0};
-
     TickType_t lastWake = xTaskGetTickCount();
 
     while(1)
     {
-        EncoderPosition newSetPoint;
-        while (xQueueReceive(setPointQueue, &newSetPoint, 0) == pdTRUE)
+        MotorCommand command;
+        while (motorCommandQueueRecieve(command))
         {
-            setPoint = newSetPoint;
-            aziPID.setPoint(setPoint.azi);
-            elePID.setPoint(setPoint.ele);
+            switch (command.type)
+            {
+            case MotorCommand::Type::SetPoint:
+                aziPID.setPoint(command.position.azi);
+                elePID.setPoint(command.position.ele);
+                break;
+
+            case MotorCommand::Type::SetAziPID:
+                aziPID.setParam(
+                    command.pid.Kp,
+                    command.pid.Ki,
+                    command.pid.Kd
+                );
+                break;
+
+            case MotorCommand::Type::SetElePID:
+                elePID.setParam(
+                    command.pid.Kp,
+                    command.pid.Ki,
+                    command.pid.Kd
+                );
+                break;
+            }
         }
 
         EncoderPosition currentPos = getEncoderPosition();

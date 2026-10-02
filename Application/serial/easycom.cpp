@@ -8,7 +8,7 @@
 #include "stdio.h"
 
 #include "motor/encoder_tasks.hpp"
-#include "queues/set_point_queue.hpp"
+#include "queues/motor_cmd_queue.hpp"
 #include "config.hpp"
 
 /*
@@ -16,25 +16,28 @@ The communication protocol, see https://github.com/aausat/C3-351-yagi-control/bl
 
 RPI <-> PICO2 uses the easycomm2 standard for communication (see https://jensd.dk/doc/yaesu/ for explanation).
 The following commands are implemented:
-Command           Meaning                     Parameters
--------           --------                    --------
-AT                AutoTrack (AAU GS only)     satID - int of length 5 eg.32788 AKA AAUSAT II
-SAT               Stop Auto Tracking (only works when AT has been called)
+Command             Meaning                     Parameters
+-------             --------                    --------
+AT                  AutoTrack (AAU GS only)     satID - int of length 5 eg.32788 AKA AAUSAT II
+SAT                 Stop Auto Tracking (only works when AT has been called)
 
-AZ                Azimuth                     number - 1 decimal place (XXX.X)
-EL                Elevation                   number - 1 decimal place (YYY.Y)
+AZ                  Azimuth                     number - 1 decimal place (XXX.X)
+EL                  Elevation                   number - 1 decimal place (YYY.Y)
 
-ML                Move left                   
-MR                Move right
-MU                Move up
-MD                Move down
-SA                Stop azimuth
-SE                Stop elevation
+ML                  Move left                   
+MR                  Move right
+MU                  Move up
+MD                  Move down
+SA                  Stop azimuth
+SE                  Stop elevation
 
-VE                Request version
-AC                Automaticaly Calibrate min. and max. voltage values read from AZ and EL potentiometers on motors
-PP                Print Position of antenna in AZ and EL
-HH                Print all valid commands
+VE                  Request version
+AC                  Automaticaly Calibrate min. and max. voltage values read from AZ and EL potentiometers on motors
+PP                  Print Position of antenna in AZ and EL
+
+PAZ                 Update Azimuth PID params   Kp, Ki, Kd - 2 decimal places (pp.pp), (ii.ii), (dd.dd)
+PEL                 Update Elevation PID params Kp, Ki, Kd - 2 decimal places (pp.pp), (ii.ii), (dd.dd)
+HH                  Print all valid commands
 */
 
 
@@ -72,6 +75,8 @@ constexpr std::array cmdTable{
     Command{"VE", cmd_getVersion},
     Command{"AC", cmd_notImplemented},
     Command{"PP", cmd_notImplemented},
+    Command{"PAZ", cmd_notImplemented},
+    Command{"PEL", cmd_notImplemented},
     Command{"HH", cmd_listCommands},
 };
 
@@ -97,7 +102,13 @@ void cmd_setAzimuth(const char* arg, size_t len)
     std::int32_t newAzimuth = std::atoi(arg);
     printf("setting azimuth to %i deg\n", newAzimuth);
     setPoint.azi = newAzimuth;
-    xQueueOverwrite(setPointQueue, &setPoint);
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = setPoint,
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
 }
 
 // todo read float and either send floats or convert flaot to setPoint
@@ -106,7 +117,13 @@ void cmd_setElevation(const char* arg, size_t len)
     std::int32_t newElevation = std::atoi(arg);
     printf("setting elevation to %i deg\n", newElevation);
     setPoint.ele = newElevation;
-    xQueueOverwrite(setPointQueue, &setPoint);
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = setPoint,
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
 }
 
 void cmd_getVersion(const char* arg, size_t len)

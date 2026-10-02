@@ -6,10 +6,8 @@
 #include "pico/stdio.h"
 
 #include "FreeRTOS.h"
-#include "queue.h"
 #include "task.h"
 
-#include "queues/led_queue.hpp"
 #include "serial/easycom.hpp"
 #include "config.hpp"
 
@@ -49,22 +47,6 @@ void serialRecieveTask(void *p)
         {
             buffer[idx] = '\0';
 
-            int duty = atoi(buffer);
-
-            if (duty < 0)
-            {
-                duty = 0;
-            }
-            if (duty > 100)
-            {
-                duty = 100;
-            }
-
-            uint8_t dutyValue = static_cast<uint8_t>(duty);
-
-            xQueueSend(ledDutyQueue, &dutyValue, 0);
-
-            //printf("PWM duty: %d%%\n", duty);
             handleInput(buffer, idx);
 
             idx = 0;
