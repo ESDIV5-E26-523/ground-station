@@ -48,6 +48,11 @@ double stuPID::getOutput(void) const
     return _output;
 }
 
+double stuPID::getSetpoint(void) const
+{
+    return _setpoint;
+}
+
 /// @brief computes what the output should be, given the current positions
 /// @param current The current state of the system, e.g posistion, speed, something like that 
 /// @return The output variable

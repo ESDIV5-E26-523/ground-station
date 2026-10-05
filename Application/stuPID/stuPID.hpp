@@ -55,5 +55,6 @@ public:
     void setPoint(double point);
 
     double getOutput(void) const;
+    double getSetpoint(void) const;
     double compute(double current);
 };

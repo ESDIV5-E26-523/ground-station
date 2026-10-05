@@ -9,6 +9,17 @@ If you cloned without it run the following command from the project root, to pul
 git submodule update --init --recursive
 ```
 
+## Usage
+For manual control (direct connection over usb serial to the pi pico) you need some sort of serial monitor (I reccomend picocom).
+No matter what type you use, it and your terminal must support ANSI escape codes if you want to use the debug features.
+
+Open a connection to the pico (replace `/dev/ttyACM0` with the serial port you are using):
+```bash
+picocom /dev/ttyACM0 --echo
+```
+
+run `HH` to see all available commands
+
 ## Roadmap
 Some things that i know right now that needs to be implemented:
 
@@ -20,7 +31,7 @@ Some things that i know right now that needs to be implemented:
     - [ ] Implement EASYCOM standard [see github](https://github.com/aausat/cansat_antenna_arm/blob/main/ESP-firmware/src/task_serial.cpp)
 - [x] Update PID parameters over Serial
 - [ ] Store PID parameters in non-volatile memory
-- [ ] Serial Debug task
+- [x] Serial Debug task
 - [ ] Plenty more i presume
 
 

@@ -4,6 +4,7 @@
 
 #include "FreeRTOS.h"
 #include "task.h"
+#include "semphr.h"
 
 #include "motor/motor.hpp"
 #include "encoder/encoder_tasks.hpp"
@@ -13,9 +14,18 @@
 
 void motorControlTask(void *p);
 
+namespace
+{
+    SemaphoreHandle_t motorDebugMutex;
+    MotorDebugStatus motorDebugStatus;
+}
+
 void setupMotor(void)
 {
     printf("setting up Motor tasks\n");
+
+    motorDebugMutex = xSemaphoreCreateMutex();
+
     TaskHandle_t task;
     xTaskCreate(
         motorControlTask,
@@ -25,6 +35,21 @@ void setupMotor(void)
         config::task::motor::priority,
         &task
     );
+}
+
+
+bool getMotorDebugStatus(MotorDebugStatus& status)
+{
+    if (xSemaphoreTake(motorDebugMutex, pdMS_TO_TICKS(1)) != pdTRUE)
+    {
+        return false;
+    }
+
+    status = motorDebugStatus;
+
+    xSemaphoreGive(motorDebugMutex);
+
+    return true;
 }
 
 void motorControlTask(void *p)
@@ -92,12 +117,24 @@ void motorControlTask(void *p)
         double aziResult = aziPID.compute(currentPos.azi);
         double eleResult = elePID.compute(currentPos.ele);
 
+        if (xSemaphoreTake(motorDebugMutex, 0) == pdTRUE)
+        {
+            motorDebugStatus.aziPosition = currentPos.azi;
+            motorDebugStatus.elePosition = currentPos.ele;
+
+            motorDebugStatus.aziOutput = aziResult;
+            motorDebugStatus.eleOutput = eleResult;
+
+            motorDebugStatus.aziSetpoint = aziPID.getSetpoint();
+            motorDebugStatus.eleSetpoint = elePID.getSetpoint();
+
+            xSemaphoreGive(motorDebugMutex);
+        }
+
         // set the speed equal to "how far" the pid says we are from the correct position
         // todo replace with actual speed calculation
-        taskENTER_CRITICAL();
         azi.setSpeed((std::int16_t)aziResult);
         ele.setSpeed((std::int16_t)eleResult);
-        taskEXIT_CRITICAL();
 
         xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::encoder::sampleTimeMs));
     }

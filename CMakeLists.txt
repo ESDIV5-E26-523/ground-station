@@ -57,6 +57,7 @@ target_sources(ground_station PRIVATE
     FreeRTOS-port/idleMemory.c
     # FreeRTOS_port/cppMemory.cpp
     Application/serial/serial_tasks.cpp
+    Application/serial/debug_tasks.cpp
     Application/serial/easycom.cpp
     Application/queues/motor_cmd_queue.cpp
     Application/queues/queue_create.cpp
