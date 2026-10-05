@@ -6,8 +6,9 @@
 #include "task.h"
 
 #include "serial/serial_tasks.hpp"
-#include "led/led_tasks.hpp"
-#include "queues/led_queue.hpp"
+#include "encoder/encoder_tasks.hpp"
+#include "motor/motor_tasks.hpp"
+#include "queues/queue_create.hpp"
 
 int main()
 {
@@ -18,22 +19,11 @@ int main()
         sleep_ms(10);
     }
 
-    ledDutyQueue = xQueueCreate(
-        8,
-        sizeof(uint8_t)
-    );
-    
-    if (ledDutyQueue == nullptr)
-    {
-        printf("oh and no. led q is ded\n");
-        while(1)
-        {
-            tight_loop_contents();
-        }
-    }
+    createAllQueues();
 
     setupSerial();
-    setupLed();
+    setupEncoder();
+    setupMotor();
 
     vTaskStartScheduler();
 

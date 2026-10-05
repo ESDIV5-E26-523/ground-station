@@ -6,10 +6,10 @@
 #include "pico/stdio.h"
 
 #include "FreeRTOS.h"
-#include "queue.h"
 #include "task.h"
 
-#include "queues/led_queue.hpp"
+#include "serial/easycom.hpp"
+#include "config.hpp"
 
 void serialRecieveTask(void *p);
 
@@ -20,9 +20,9 @@ void setupSerial(void)
     xTaskCreate(
         serialRecieveTask,
         "SerialThread",
-        1024,
+        config::task::serial::stack,
         NULL,
-        tskIDLE_PRIORITY + 2UL,
+        config::task::serial::priority,
         &task
     );
 }
@@ -47,22 +47,8 @@ void serialRecieveTask(void *p)
         {
             buffer[idx] = '\0';
 
-            int duty = atoi(buffer);
+            handleInput(buffer, idx);
 
-            if (duty < 0)
-            {
-                duty = 0;
-            }
-            if (duty > 100)
-            {
-                duty = 100;
-            }
-
-            uint8_t dutyValue = static_cast<uint8_t>(duty);
-
-            xQueueSend(ledDutyQueue, &dutyValue, 0);
-
-            printf("PWM duty: %d%%\n", duty);
             idx = 0;
         }
         else if (idx < BUFSIZE -1)

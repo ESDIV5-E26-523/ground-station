@@ -57,8 +57,13 @@ target_sources(ground_station PRIVATE
     FreeRTOS-port/idleMemory.c
     # FreeRTOS_port/cppMemory.cpp
     Application/serial/serial_tasks.cpp
-    Application/led/led_tasks.cpp
-    Application/queues/led_queue.cpp
+    Application/serial/easycom.cpp
+    Application/queues/motor_cmd_queue.cpp
+    Application/queues/queue_create.cpp
+    Application/motor/motor.cpp
+    Application/motor/motor_tasks.cpp
+    Application/encoder/encoder_tasks.cpp
+    Application/stuPID/stuPID.cpp
 )
 
 target_include_directories(ground_station PRIVATE
