@@ -52,21 +52,27 @@ namespace config
     {
         namespace motor
         {
-            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 2;
+            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 3;
             constexpr std::uint32_t stack = 1024;
         } // namespace motor
 
         namespace encoder
         {
-            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 2;
+            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 3;
             constexpr std::uint32_t stack = 1024;
         } // namespace encoder
         
         namespace serial
         {
-            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 1;
+            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 2;
             constexpr std::uint32_t stack = 1024;
         } // namespace serial
+                
+        namespace debug
+        {
+            constexpr UBaseType_t priority = tskIDLE_PRIORITY + 1;
+            constexpr std::uint32_t stack = 1024;
+        } // namespace debug
         
     } // namespace task
     

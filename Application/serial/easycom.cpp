@@ -9,6 +9,7 @@
 
 #include "encoder/encoder_tasks.hpp"
 #include "queues/motor_cmd_queue.hpp"
+#include "serial/debug_tasks.hpp"
 #include "config.hpp"
 
 /*
@@ -37,6 +38,8 @@ PP                  Print Position of antenna in AZ and EL
 
 PAZ                 Update Azimuth PID params   Kp, Ki, Kd - 2 decimal places (pp.pp), (ii.ii), (dd.dd)
 PEL                 Update Elevation PID params Kp, Ki, Kd - 2 decimal places (pp.pp), (ii.ii), (dd.dd)
+DBG                 Enter debug mode
+SDBG                Exit debug mode
 HH                  Print all valid commands
 */
 
@@ -53,6 +56,9 @@ void cmd_printPosition(const char* arg, size_t len);
 
 void cmd_setAzimuthPID(const char* arg, size_t len);
 void cmd_setElevationPID(const char* arg, size_t len);
+
+void cmd_enterDebug(const char* arg, size_t len);
+void cmd_exitDebug(const char* arg, size_t len);
 
 void cmd_listCommands(const char* arg, size_t len);
 
@@ -83,6 +89,8 @@ constexpr std::array cmdTable{
     Command{"PP", cmd_printPosition},
     Command{"PAZ", cmd_setAzimuthPID},
     Command{"PEL", cmd_setElevationPID},
+    Command{"DBG", cmd_enterDebug},
+    Command{"SDBG", cmd_exitDebug},
     Command{"HH", cmd_listCommands},
 };
 
@@ -221,6 +229,32 @@ void cmd_printPosition(const char* arg, size_t len)
     printf("Raw encoder: EL: %i   AZ: %i\n", pos.ele, pos.azi);
     printf("Angles:      EL: %.1f   AZ: %.1f\n", ele, azi);
 }
+
+
+void cmd_enterDebug(const char* arg, size_t len)
+{
+    if (setupDebug())
+    {
+        printf("entering debug\n");
+    }
+    else
+    {
+        printf("debug already active\n");
+    }
+}
+
+void cmd_exitDebug(const char* arg, size_t len)
+{
+    if (deleteDebug())
+    {
+        printf("exiting debug\n");
+    }
+    else
+    {
+        printf("debug already deactive\n");
+    }
+}
+
 
 
 void cmd_listCommands(const char* arg, size_t len)
