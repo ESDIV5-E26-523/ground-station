@@ -48,6 +48,9 @@ void cmd_setElevation(const char* arg, size_t len);
 
 void cmd_getVersion(const char* arg, size_t len);
 
+void cmd_printPosition(const char* arg, size_t len);
+
+
 void cmd_setAzimuthPID(const char* arg, size_t len);
 void cmd_setElevationPID(const char* arg, size_t len);
 
@@ -77,7 +80,7 @@ constexpr std::array cmdTable{
     Command{"SE", cmd_notImplemented},
     Command{"VE", cmd_getVersion},
     Command{"AC", cmd_notImplemented},
-    Command{"PP", cmd_notImplemented},
+    Command{"PP", cmd_printPosition},
     Command{"PAZ", cmd_setAzimuthPID},
     Command{"PEL", cmd_setElevationPID},
     Command{"HH", cmd_listCommands},
@@ -104,7 +107,7 @@ void cmd_setAzimuth(const char* arg, size_t len)
 {
     double newAzimuth = std::atof(arg);
     printf("setting target azimuth to %.1f deg\n", newAzimuth);
-    setPoint.azi = (std::uint32_t)newAzimuth*config::encoder::AZI_PULSE_PER_DEG;
+    setPoint.azi = (std::int32_t)newAzimuth*config::encoder::AZI_PULSE_PER_DEG;
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
         .position = setPoint,
@@ -119,7 +122,7 @@ void cmd_setElevation(const char* arg, size_t len)
 {
     double newElevation = std::atof(arg);
     printf("setting target elevation to %.1f deg\n", newElevation);
-    setPoint.ele = (std::uint32_t)newElevation*config::encoder::ELE_PULSE_PER_DEG;
+    setPoint.ele = (std::int32_t)newElevation*config::encoder::ELE_PULSE_PER_DEG;
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
         .position = setPoint,
@@ -208,6 +211,15 @@ void cmd_setElevationPID(const char* arg, size_t len)
     // yes i know this might fail, but the motor consumer task should be that much faster
     // I will buy 1 (one) beer if im proven wrong here
     motorCommandQueueSend(cmd);
+}
+
+void cmd_printPosition(const char* arg, size_t len)
+{
+    EncoderPosition pos = getEncoderPosition();
+    double ele = (double)pos.ele / (double)config::encoder::ELE_PULSE_PER_DEG;
+    double azi = (double)pos.azi / (double)config::encoder::AZI_PULSE_PER_DEG;
+    printf("Raw encoder: EL: %i   AZ: %i\n", pos.ele, pos.azi);
+    printf("Angles:      EL: %.1f   AZ: %.1f\n", ele, azi);
 }
 
 

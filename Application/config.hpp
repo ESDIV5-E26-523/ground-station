@@ -39,12 +39,12 @@ namespace config
         constexpr std::uint32_t AZI_PULSE_PER_ROT = 1800; // 0.2 degrees per pulse //todo double-check number
         constexpr std::uint32_t AZI_PULSE_PER_DEG = AZI_PULSE_PER_ROT/360;
 
-        constexpr std::uint32_t ELE_A =     10;
-        constexpr std::uint32_t ELE_B =     11;
+        constexpr std::uint32_t ELE_A =     11;
+        constexpr std::uint32_t ELE_B =     10;
         constexpr std::uint32_t ELE_PULSE_PER_ROT = 1800; // 0.2 degrees per pulse //todo double-check number
         constexpr std::uint32_t ELE_PULSE_PER_DEG = ELE_PULSE_PER_ROT/360;
 
-        constexpr std::uint32_t sampleTimeMs = 500;
+        constexpr std::uint32_t sampleTimeMs = 20;
     } // namespace encoder
 
     // all config related to tasks

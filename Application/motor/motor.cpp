@@ -54,6 +54,9 @@ void motor::init()
     gpio_init(_enForwardPin);
     gpio_init(_enReversePin);
 
+    gpio_set_dir(_enForwardPin, GPIO_OUT);
+    gpio_set_dir(_enReversePin, GPIO_OUT);
+
     // Enable the motors
     gpio_put(_enForwardPin, 1);
     gpio_put(_enReversePin, 1);
