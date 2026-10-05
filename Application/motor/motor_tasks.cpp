@@ -1,6 +1,8 @@
 #include "motor_tasks.hpp"
 
-#include "stdio.h"
+#include <cmath>
+
+#include <stdio.h>
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -117,6 +119,18 @@ void motorControlTask(void *p)
         double aziResult = aziPID.compute(currentPos.azi);
         double eleResult = elePID.compute(currentPos.ele);
 
+        //todo move to own interpolation / map function
+
+        // convert to value between 0 and 1
+        double aziT = std::abs(aziResult/1999.0);
+        double eleT = std::abs(eleResult/1999.0);
+
+        double aziSign = aziResult < 0 ? -1 : 1;
+        double eleSign = eleResult < 0 ? -1 : 1;
+
+        double aziScaled = aziSign*(config::motor::AZI_MIN_PWM + aziT*(1999 - config::motor::AZI_MIN_PWM));
+        double eleScaled = eleSign*(config::motor::ELE_MIN_PWM + eleT*(1999 - config::motor::ELE_MIN_PWM));
+
         if (xSemaphoreTake(motorDebugMutex, 0) == pdTRUE)
         {
             motorDebugStatus.aziPosition = currentPos.azi;
@@ -128,13 +142,16 @@ void motorControlTask(void *p)
             motorDebugStatus.aziSetpoint = aziPID.getSetpoint();
             motorDebugStatus.eleSetpoint = elePID.getSetpoint();
 
+            motorDebugStatus.aziSpeed = aziScaled;
+            motorDebugStatus.eleSpeed = eleScaled;
+
             xSemaphoreGive(motorDebugMutex);
         }
 
         // set the speed equal to "how far" the pid says we are from the correct position
         // todo replace with actual speed calculation
-        azi.setSpeed((std::int16_t)aziResult);
-        ele.setSpeed((std::int16_t)eleResult);
+        azi.setSpeed((std::int16_t)aziScaled);
+        ele.setSpeed((std::int16_t)eleScaled);
 
         xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::encoder::sampleTimeMs));
     }

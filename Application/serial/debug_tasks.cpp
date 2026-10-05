@@ -79,6 +79,12 @@ void serialDebugTask(void *p)
         );
         printf(
             "\033[2K"
+            "Motor speeds: EL: %.1f, AZ: %.1f\n",
+            motorStatus.eleSpeed,
+            motorStatus.aziSpeed
+        );
+        printf(
+            "\033[2K"
             "PID outputs: EL: %.1f, AZ: %.1f\n",
             motorStatus.eleOutput,
             motorStatus.aziOutput

@@ -10,6 +10,9 @@ struct MotorDebugStatus
 
     double aziOutput;
     double eleOutput;
+
+    double aziSpeed;
+    double eleSpeed;
 };
 
 void setupMotor(void);

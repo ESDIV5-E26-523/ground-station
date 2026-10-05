@@ -22,11 +22,14 @@ namespace config
         constexpr std::uint32_t AZI_F_EN =  1;
         constexpr std::uint32_t AZI_R_PWM = 2;
         constexpr std::uint32_t AZI_R_EN =  3;
+        constexpr std::uint16_t AZI_MIN_PWM =  300; //todo find these experimentally
 
         constexpr std::uint32_t ELE_F_PWM = 4;
         constexpr std::uint32_t ELE_F_EN =  5;
         constexpr std::uint32_t ELE_R_PWM = 6;
         constexpr std::uint32_t ELE_R_EN =  7;
+        constexpr std::uint16_t ELE_MIN_PWM =  380; //todo find these experimentally
+
 
         constexpr std::uint32_t PWM_FREQ =  20000;
     } // namespace motor
