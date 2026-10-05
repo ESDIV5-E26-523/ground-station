@@ -55,22 +55,21 @@ bool deleteDebug()
 void serialDebugTask(void *p)
 {
     TickType_t lastWake = xTaskGetTickCount();
-    MotorDebugStatus motorStatus;
+    MotorDebugStatus motorStatus{};
 
     while(1)
     {
-        EncoderPosition pos = getEncoderPosition();
-        double ele = (double)pos.ele / (double)config::encoder::ELE_PULSE_PER_DEG;
-        double azi = (double)pos.azi / (double)config::encoder::AZI_PULSE_PER_DEG;
-
         getMotorDebugStatus(motorStatus);
+
+        double ele = motorStatus.elePosition / (double)config::encoder::ELE_PULSE_PER_DEG;
+        double azi = motorStatus.aziPosition / (double)config::encoder::AZI_PULSE_PER_DEG;
 
         printf("\033[s\033[1;1H"); // save cursor and move to top left corner
         printf(
             "\033[2K"
-            "Encoder pos: EL: %i, AZ: %i\n",
-            pos.ele,
-            pos.azi
+            "Encoder pos: EL: %.1f, AZ: %.1f\n",
+            motorStatus.elePosition,
+            motorStatus.aziPosition
         );
         printf(
             "\033[2K"

@@ -66,17 +66,16 @@ void motor::setSpeed(std::int16_t speed)
 {
     std::uint16_t absSpeed = std::abs(speed);
     std::uint16_t level = std::min(absSpeed, _wrap);
-    level = std::max((std::uint16_t)500, level);
 
     pwm_set_chan_level(_forwardSlice, _forwardChannel, 0);
     pwm_set_chan_level(_reverseSlice, _reverseChannel, 0);
 
     //todo: make sure these are the right way around 
-    if (speed > 30)
+    if (speed > 0)
     {
         pwm_set_chan_level(_forwardSlice, _forwardChannel, level);
     }
-    else if (speed < 30)
+    else if (speed < 0)
     {
         pwm_set_chan_level(_reverseSlice, _reverseChannel, level);
     }
