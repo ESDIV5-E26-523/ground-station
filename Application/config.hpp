@@ -28,6 +28,14 @@ namespace config
         constexpr std::uint32_t ELE_R_PWM = 6;
         constexpr std::uint32_t ELE_R_EN =  7;
 
+        constexpr double AZI_KP = 0.5;
+        constexpr double AZI_KI = 1;
+        constexpr double AZI_KD = 0.06;
+
+        constexpr double ELE_KP = 0.5;
+        constexpr double ELE_KI = 1;
+        constexpr double ELE_KD = 0.06;
+
         constexpr std::uint32_t PWM_FREQ =  20000;
     } // namespace motor
 

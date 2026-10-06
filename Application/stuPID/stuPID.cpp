@@ -3,35 +3,24 @@
 #include <algorithm>
 
 /// @brief Initalizes the controll with given bounds and samplerate, optional paramters
-/// @param min minimum output
-/// @param max maxmimum output
-/// @param T_s Sample period in ms
-/// @param Kp Proportional parameter
-/// @param Ki Integral parameter
-/// @param Kd Derivative parameter
-stuPID::stuPID(
-    double min,
-    double max,
-    std::uint32_t T_s,
-    double Kp,
-    double Ki,
-    double Kd
-) : _outMin(min),
-    _outMax(max),
-    _T_s(T_s),
-    _Kp(Kp),
-    _Ki(Ki),
-    _Kd(Kd),
+/// @param init initialization parameters
+stuPID::stuPID(stuPID::InitParam init)
+  : _outMin(init.min),
+    _outMax(init.max),
+    _T_s(init.T_s),
+    _Kp(init.pid.Kp),
+    _Ki(init.pid.Ki),
+    _Kd(init.pid.Kd),
     _I(0)
 {
 
 }
 
-void stuPID::setParam(double Kp, double Ki, double Kd)
+void stuPID::setParam(stuPID::Coeff pid)
 {
-    _Kp = Kp;
-    _Ki = Ki;
-    _Kd = Kd;
+    _Kp = pid.Kp;
+    _Ki = pid.Ki;
+    _Kd = pid.Kd;
 }
 
 /// @brief Sets the setpoint

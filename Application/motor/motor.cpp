@@ -5,17 +5,12 @@
 #include "pico/stdlib.h"
 #include "hardware/pwm.h"
 
-motor::motor(
-    std::uint32_t pwmForwardPin,
-    std::uint32_t enForwardPin,
-    std::uint32_t pwmReversePin,
-    std::uint32_t enReversePin,
-    std::uint32_t frequency
-) : _pwmForwardPin(pwmForwardPin),
-    _enForwardPin(enForwardPin),
-    _pwmReversePin(pwmReversePin),
-    _enReversePin(enReversePin),
-    _frequency(frequency)
+motor::motor(motor::InitParam init) 
+  : _pwmForwardPin(init.pwmForwardPin),
+    _enForwardPin(init.enForwardPin),
+    _pwmReversePin(init.pwmReversePin),
+    _enReversePin(init.enReversePin),
+    _frequency(init.frequency)
 {
     if (_frequency > 70000)
     {

@@ -54,25 +54,44 @@ bool getMotorDebugStatus(MotorDebugStatus& status)
 
 void motorControlTask(void *p)
 {
-    motor azi(
-        config::motor::AZI_F_PWM,
-        config::motor::AZI_F_EN,
-        config::motor::AZI_R_PWM,
-        config::motor::AZI_R_EN,
-        config::motor::PWM_FREQ
-    );
-    motor ele(
-        config::motor::ELE_F_PWM,
-        config::motor::ELE_F_EN,
-        config::motor::ELE_R_PWM,
-        config::motor::ELE_R_EN,
-        config::motor::PWM_FREQ
-    );
+    motor azi({
+        .pwmForwardPin  = config::motor::AZI_F_PWM,
+        .enForwardPin   = config::motor::AZI_F_EN,
+        .pwmReversePin  = config::motor::AZI_R_PWM,
+        .enReversePin   = config::motor::AZI_R_EN,
+        .frequency      = config::motor::PWM_FREQ,
+    });
+    motor ele({
+        .pwmForwardPin  = config::motor::ELE_F_PWM,
+        .enForwardPin   = config::motor::ELE_F_EN,
+        .pwmReversePin  = config::motor::ELE_R_PWM,
+        .enReversePin   = config::motor::ELE_R_EN,
+        .frequency      = config::motor::PWM_FREQ,
+    });
 
     // magic values for now
     // todo get these values from motor::_wrap
-    stuPID aziPID(-1999, 1999, config::encoder::sampleTimeMs, 0.6, 1, 0.12);
-    stuPID elePID(-1999, 1999, config::encoder::sampleTimeMs, 0.6, 1, 0.06);
+    stuPID aziPID({
+        .min = -1999,
+        .max = 1999,
+        .T_s = config::encoder::sampleTimeMs,
+        .pid = {
+            .Kp = config::motor::AZI_KP,
+            .Ki = config::motor::AZI_KI,
+            .Kd = config::motor::AZI_KD,
+        },
+    });
+
+    stuPID elePID({
+        .min = -1999,
+        .max = 1999,
+        .T_s = config::encoder::sampleTimeMs,
+        .pid = {
+            .Kp = config::motor::ELE_KP,
+            .Ki = config::motor::ELE_KI,
+            .Kd = config::motor::ELE_KD,
+        },
+    });
 
     azi.init();
     ele.init();
@@ -95,19 +114,19 @@ void motorControlTask(void *p)
                 break;
 
             case MotorCommand::Type::SetAziPID:
-                aziPID.setParam(
-                    command.pid.Kp,
-                    command.pid.Ki,
-                    command.pid.Kd
-                );
+                aziPID.setParam({
+                        .Kp = command.pid.Kp,
+                        .Ki = command.pid.Ki,
+                        .Kd = command.pid.Kd,
+                    });
                 break;
 
             case MotorCommand::Type::SetElePID:
-                elePID.setParam(
-                    command.pid.Kp,
-                    command.pid.Ki,
-                    command.pid.Kd
-                );
+                elePID.setParam({
+                        .Kp = command.pid.Kp,
+                        .Ki = command.pid.Ki,
+                        .Kd = command.pid.Kd,
+                    });
                 break;
             }
         }
