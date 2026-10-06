@@ -38,20 +38,36 @@ private:
     double _I;
 
 public:
-    stuPID(
-        double min,
-        double max,
-        std::uint32_t T_s,
-        double Kp=1.0,
-        double Ki=0.5,
-        double Kd=0.0
-    );
 
-    void setParam(
-        double Kp,
-        double Ki,
-        double Kd
-    );
+    /// @brief struct for passing PID parameters
+    /// @param Kp Proportional parameter
+    /// @param Ki Integral parameter
+    /// @param Kd Derivative parameter
+    struct Coeff
+    {
+        double Kp = 1.0;
+        double Ki = 0.5;
+        double Kd = 0.0;
+    };
+
+    /// @brief struct for initializing the class
+    /// @param min minimum output
+    /// @param max maxmimum output
+    /// @param T_s Sample period in ms
+    /// @param pid PID parameter struct
+    struct InitParam
+    {
+        double min;
+        double max;
+        std::uint32_t T_s;
+        stuPID::Coeff pid;
+    };
+    
+    
+    stuPID(stuPID::InitParam init);
+
+    void setParam(stuPID::Coeff pid);
+
     void setPoint(double point);
 
     double getOutput(void) const;

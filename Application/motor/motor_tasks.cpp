@@ -71,8 +71,27 @@ void motorControlTask(void *p)
 
     // magic values for now
     // todo get these values from motor::_wrap
-    stuPID aziPID(-1999, 1999, config::encoder::sampleTimeMs, 0.6, 1, 0.12);
-    stuPID elePID(-1999, 1999, config::encoder::sampleTimeMs, 0.6, 1, 0.06);
+    stuPID aziPID({
+        .min = -1999,
+        .max = 1999,
+        .T_s = config::encoder::sampleTimeMs,
+        .pid = {
+            .Kp = 0.6,
+            .Ki = 1,
+            .Kd = 0.12,
+        },
+    });
+
+    stuPID elePID({
+        .min = -1999,
+        .max = 1999,
+        .T_s = config::encoder::sampleTimeMs,
+        .pid = {
+            .Kp = 0.6,
+            .Ki = 1,
+            .Kd = 0.06,
+        },
+    });
 
     azi.init();
     ele.init();
@@ -95,19 +114,19 @@ void motorControlTask(void *p)
                 break;
 
             case MotorCommand::Type::SetAziPID:
-                aziPID.setParam(
-                    command.pid.Kp,
-                    command.pid.Ki,
-                    command.pid.Kd
-                );
+                aziPID.setParam({
+                        .Kp = command.pid.Kp,
+                        .Ki = command.pid.Ki,
+                        .Kd = command.pid.Kd,
+                    });
                 break;
 
             case MotorCommand::Type::SetElePID:
-                elePID.setParam(
-                    command.pid.Kp,
-                    command.pid.Ki,
-                    command.pid.Kd
-                );
+                elePID.setParam({
+                        .Kp = command.pid.Kp,
+                        .Ki = command.pid.Ki,
+                        .Kd = command.pid.Kd,
+                    });
                 break;
             }
         }
