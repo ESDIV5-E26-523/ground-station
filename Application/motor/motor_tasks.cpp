@@ -76,9 +76,9 @@ void motorControlTask(void *p)
         .max = 1999,
         .T_s = config::encoder::sampleTimeMs,
         .pid = {
-            .Kp = 0.6,
-            .Ki = 1,
-            .Kd = 0.12,
+            .Kp = config::motor::AZI_KP,
+            .Ki = config::motor::AZI_KI,
+            .Kd = config::motor::AZI_KD,
         },
     });
 
@@ -87,9 +87,9 @@ void motorControlTask(void *p)
         .max = 1999,
         .T_s = config::encoder::sampleTimeMs,
         .pid = {
-            .Kp = 0.6,
-            .Ki = 1,
-            .Kd = 0.06,
+            .Kp = config::motor::ELE_KP,
+            .Ki = config::motor::ELE_KI,
+            .Kd = config::motor::ELE_KD,
         },
     });
 
