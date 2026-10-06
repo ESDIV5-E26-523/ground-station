@@ -18,13 +18,24 @@ private:
     unsigned int _reverseSlice;
 
 public:
-    motor(
-        std::uint32_t pwmForwardPin,
-        std::uint32_t enForwardPin,
-        std::uint32_t pwmReversePin,
-        std::uint32_t enReversePin,
-        std::uint32_t frequency
-    );
+
+    /// @brief struct for initializing the class
+    /// @param pwmForwardPin
+    /// @param enForwardPin 
+    /// @param pwmReversePin
+    /// @param enReversePin
+    /// @param frequency PWM frequency
+    struct InitParam
+    {
+        std::uint32_t pwmForwardPin;
+        std::uint32_t enForwardPin;
+        std::uint32_t pwmReversePin;
+        std::uint32_t enReversePin;
+        std::uint32_t frequency;
+    };
+
+    motor(motor::InitParam init);
+
     void init();
     void setSpeed(std::int16_t speed);
 };

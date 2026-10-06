@@ -54,20 +54,20 @@ bool getMotorDebugStatus(MotorDebugStatus& status)
 
 void motorControlTask(void *p)
 {
-    motor azi(
-        config::motor::AZI_F_PWM,
-        config::motor::AZI_F_EN,
-        config::motor::AZI_R_PWM,
-        config::motor::AZI_R_EN,
-        config::motor::PWM_FREQ
-    );
-    motor ele(
-        config::motor::ELE_F_PWM,
-        config::motor::ELE_F_EN,
-        config::motor::ELE_R_PWM,
-        config::motor::ELE_R_EN,
-        config::motor::PWM_FREQ
-    );
+    motor azi({
+        .pwmForwardPin  = config::motor::AZI_F_PWM,
+        .enForwardPin   = config::motor::AZI_F_EN,
+        .pwmReversePin  = config::motor::AZI_R_PWM,
+        .enReversePin   = config::motor::AZI_R_EN,
+        .frequency      = config::motor::PWM_FREQ,
+    });
+    motor ele({
+        .pwmForwardPin  = config::motor::ELE_F_PWM,
+        .enForwardPin   = config::motor::ELE_F_EN,
+        .pwmReversePin  = config::motor::ELE_R_PWM,
+        .enReversePin   = config::motor::ELE_R_EN,
+        .frequency      = config::motor::PWM_FREQ,
+    });
 
     // magic values for now
     // todo get these values from motor::_wrap
