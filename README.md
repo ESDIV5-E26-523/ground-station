@@ -8,6 +8,7 @@ If you cloned without it run the following command from the project root, to pul
 ```bash
 git submodule update --init --recursive
 ```
+It is also important to have Ninja installed for CMake, this can be done with winget, using the command: "winget install Ninja-build.Ninja"
 
 ## Usage
 For manual control (direct connection over usb serial to the pi pico) you need some sort of serial monitor (I reccomend picocom).
