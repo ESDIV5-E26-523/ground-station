@@ -24,7 +24,7 @@ void gpioCallback(uint gpio, std::uint32_t eventMask)
     if (gpio == config::encoder::AZI_A)
     {
         aziCount.fetch_add(
-            (gpio_get(config::encoder::AZI_B)<<1)-1,
+            (gpio_get(config::encoder::AZI_B)<<1)-1, // Only outputs logic 0 or 1, bitshift multiplies with 2, then minus one to get direction 1 or -1
             std::memory_order_relaxed
         );
         return;
@@ -32,7 +32,7 @@ void gpioCallback(uint gpio, std::uint32_t eventMask)
     if (gpio == config::encoder::ELE_A)
     {
         eleCount.fetch_add(
-            (gpio_get(config::encoder::ELE_B)<<1)-1,
+            (gpio_get(config::encoder::ELE_B)<<1)-1, // ^ same as upstairs
             std::memory_order_relaxed
         );
         return;
