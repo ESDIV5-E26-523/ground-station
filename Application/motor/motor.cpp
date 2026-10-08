@@ -65,12 +65,11 @@ void motor::setSpeed(std::int16_t speed)
     pwm_set_chan_level(_forwardSlice, _forwardChannel, 0);
     pwm_set_chan_level(_reverseSlice, _reverseChannel, 0);
 
-    //todo: make sure these are the right way around 
-    if (speed > 0)
+    if (speed < 0)
     {
         pwm_set_chan_level(_forwardSlice, _forwardChannel, level);
     }
-    else if (speed < 0)
+    else if (speed > 0)
     {
         pwm_set_chan_level(_reverseSlice, _reverseChannel, level);
     }
