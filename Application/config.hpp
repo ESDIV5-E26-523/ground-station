@@ -17,16 +17,15 @@ namespace config
 
     namespace motor
     {
-        //TODO figure out correct pins
-        constexpr std::uint32_t AZI_F_PWM = 0;
-        constexpr std::uint32_t AZI_F_EN =  1;
-        constexpr std::uint32_t AZI_R_PWM = 2;
-        constexpr std::uint32_t AZI_R_EN =  3;
+        constexpr std::uint32_t AZI_F_PWM = 2;
+        constexpr std::uint32_t AZI_F_EN =  3;
+        constexpr std::uint32_t AZI_R_PWM = 1;
+        constexpr std::uint32_t AZI_R_EN =  0;
 
-        constexpr std::uint32_t ELE_F_PWM = 4;
-        constexpr std::uint32_t ELE_F_EN =  5;
-        constexpr std::uint32_t ELE_R_PWM = 6;
-        constexpr std::uint32_t ELE_R_EN =  7;
+        constexpr std::uint32_t ELE_F_PWM = 6;
+        constexpr std::uint32_t ELE_F_EN =  7;
+        constexpr std::uint32_t ELE_R_PWM = 5;
+        constexpr std::uint32_t ELE_R_EN =  4;
 
         constexpr double AZI_KP = 0.5;
         constexpr double AZI_KI = 1;
@@ -41,14 +40,13 @@ namespace config
 
     namespace encoder
     {
-        //TODO figure out correct pins
-        constexpr std::uint32_t AZI_A =     8;
-        constexpr std::uint32_t AZI_B =     9;
+        constexpr std::uint32_t AZI_A =     11;
+        constexpr std::uint32_t AZI_B =     10;
         constexpr std::uint32_t AZI_PULSE_PER_ROT = 1800; // 0.2 degrees per pulse //todo double-check number
         constexpr std::uint32_t AZI_PULSE_PER_DEG = AZI_PULSE_PER_ROT/360;
 
-        constexpr std::uint32_t ELE_A =     11;
-        constexpr std::uint32_t ELE_B =     10;
+        constexpr std::uint32_t ELE_A =     9;
+        constexpr std::uint32_t ELE_B =     8;
         constexpr std::uint32_t ELE_PULSE_PER_ROT = 1800; // 0.2 degrees per pulse //todo double-check number
         constexpr std::uint32_t ELE_PULSE_PER_DEG = ELE_PULSE_PER_ROT/360;
 
