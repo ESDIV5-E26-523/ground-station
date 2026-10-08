@@ -17,7 +17,6 @@ namespace config
 
     namespace motor
     {
-        //TODO figure out correct pins
         constexpr std::uint32_t AZI_F_PWM = 2;
         constexpr std::uint32_t AZI_F_EN =  3;
         constexpr std::uint32_t AZI_R_PWM = 1;
@@ -41,7 +40,6 @@ namespace config
 
     namespace encoder
     {
-        //TODO figure out correct pins
         constexpr std::uint32_t AZI_A =     11;
         constexpr std::uint32_t AZI_B =     10;
         constexpr std::uint32_t AZI_PULSE_PER_ROT = 1800; // 0.2 degrees per pulse //todo double-check number
