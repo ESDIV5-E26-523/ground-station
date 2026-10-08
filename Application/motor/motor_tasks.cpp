@@ -13,11 +13,30 @@
 #include "config.hpp"
 
 void motorControlTask(void *p);
+void motorEndstopTask(void *p);
 
 namespace
 {
     SemaphoreHandle_t motorDebugMutex;
     MotorDebugStatus motorDebugStatus;
+
+    TaskHandle_t controlTask;
+    TaskHandle_t endstopTask;
+
+    motor azi({
+        .pwmForwardPin  = config::motor::AZI_F_PWM,
+        .enForwardPin   = config::motor::AZI_F_EN,
+        .pwmReversePin  = config::motor::AZI_R_PWM,
+        .enReversePin   = config::motor::AZI_R_EN,
+        .frequency      = config::motor::PWM_FREQ,
+    });
+    motor ele({
+        .pwmForwardPin  = config::motor::ELE_F_PWM,
+        .enForwardPin   = config::motor::ELE_F_EN,
+        .pwmReversePin  = config::motor::ELE_R_PWM,
+        .enReversePin   = config::motor::ELE_R_EN,
+        .frequency      = config::motor::PWM_FREQ,
+    });
 }
 
 void setupMotor(void)
@@ -26,14 +45,28 @@ void setupMotor(void)
 
     motorDebugMutex = xSemaphoreCreateMutex();
 
-    TaskHandle_t task;
+    
     xTaskCreate(
         motorControlTask,
         "MotorThread",
         config::task::motor::stack,
         NULL,
         config::task::motor::priority,
-        &task
+        &controlTask
+    );
+}
+
+void homeMotors(void)
+{
+    printf("Starting homing sequence\n");
+
+    xTaskCreate(
+        motorEndstopTask,
+        "HomingThread",
+        config::task::motor::stack,
+        NULL,
+        config::task::motor::priority,
+        &endstopTask
     );
 }
 
@@ -52,23 +85,96 @@ bool getMotorDebugStatus(MotorDebugStatus& status)
     return true;
 }
 
+void motorEndstopTask(void *p)
+{
+
+    // trackers for encoder position
+    std::int32_t maxEle;
+    std::int32_t minEle;
+
+    // zero the position so we have a known starting point
+    // This is not strictly neccesary, but i think its fine
+    resetEncoderPosition();
+
+    EncoderPosition pos;
+
+
+    TickType_t lastWake = xTaskGetTickCount();
+
+    // Home ELE in positive direction
+    // Elevation has roughly 1950 encoder pulses between the endstops so this ensures we reach the endstop
+
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = {.azi = 0, .ele = 2100},
+    };
+    motorCommandQueueSend(cmd);
+
+    while (1)
+    {
+        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(250)); // todo find a suitable delay to but here
+        pos = getEncoderPosition();
+
+        if (pos.ele == maxEle)
+        {
+            printf("endstop at %i\n", maxEle);
+            break;
+        }
+        maxEle = pos.ele;
+    }
+
+    // Home ELE in negative direction
+    // Elevation has roughly 1950 encoder pulses between the endstops so this ensures we reach the endstop
+    // Also not strictly necessary to find both endstops, but it might come in handy ig
+    
+    cmd.position = {.azi = 0, .ele = maxEle - 2100};
+    motorCommandQueueSend(cmd);
+
+    while (1)
+    {
+        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(250)); // todo find a suitable delay to but here
+        pos = getEncoderPosition();
+
+        if (pos.ele == minEle)
+        {
+            printf("endstop at %i\n", minEle);
+            break;
+        }
+        minEle = pos.ele;
+    }
+
+    // Calculate the midpoint and then move to it
+
+    std::int32_t middleEle = (minEle + maxEle) / 2;
+
+    cmd.position = {.azi = 0, .ele = middleEle};
+    motorCommandQueueSend(cmd);
+
+    while (1)
+    {
+        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(250)); // todo find a suitable delay to but here
+        pos = getEncoderPosition();
+
+        if (pos.ele == middleEle)
+        {
+            break;
+        }
+        middleEle = pos.ele;
+    }
+
+    // reset the encoders, the midpoint is now 0
+    resetEncoderPosition();
+    cmd.position = {.azi = 0, .ele = 0};
+    motorCommandQueueSend(cmd);
+
+    TaskHandle_t task = endstopTask;
+    endstopTask = nullptr;
+
+    vTaskDelete(task);
+}
+
 void motorControlTask(void *p)
 {
-    motor azi({
-        .pwmForwardPin  = config::motor::AZI_F_PWM,
-        .enForwardPin   = config::motor::AZI_F_EN,
-        .pwmReversePin  = config::motor::AZI_R_PWM,
-        .enReversePin   = config::motor::AZI_R_EN,
-        .frequency      = config::motor::PWM_FREQ,
-    });
-    motor ele({
-        .pwmForwardPin  = config::motor::ELE_F_PWM,
-        .enForwardPin   = config::motor::ELE_F_EN,
-        .pwmReversePin  = config::motor::ELE_R_PWM,
-        .enReversePin   = config::motor::ELE_R_EN,
-        .frequency      = config::motor::PWM_FREQ,
-    });
-
     // magic values for now
     // todo get these values from motor::_wrap
     stuPID aziPID({

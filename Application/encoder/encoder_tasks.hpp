@@ -9,5 +9,6 @@ struct EncoderPosition
 };
 
 void setupEncoder(void);
+void resetEncoderPosition(void);
 
 EncoderPosition getEncoderPosition();

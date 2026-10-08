@@ -13,5 +13,6 @@ struct MotorDebugStatus
 };
 
 void setupMotor(void);
+void homeMotors(void);
 
 bool getMotorDebugStatus(MotorDebugStatus& status);

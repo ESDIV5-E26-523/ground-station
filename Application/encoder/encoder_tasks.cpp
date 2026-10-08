@@ -47,6 +47,12 @@ EncoderPosition getEncoderPosition()
     };
 }
 
+void resetEncoderPosition(void)
+{
+    aziCount.store(0, std::memory_order_relaxed);
+    eleCount.store(0, std::memory_order_relaxed);
+}
+
 
 void setupEncoder(void)
 {

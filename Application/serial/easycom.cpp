@@ -8,6 +8,7 @@
 #include "stdio.h"
 
 #include "encoder/encoder_tasks.hpp"
+#include "motor/motor_tasks.hpp"
 #include "queues/motor_cmd_queue.hpp"
 #include "serial/debug_tasks.hpp"
 #include "config.hpp"
@@ -51,6 +52,8 @@ void cmd_setElevation(const char* arg, size_t len);
 
 void cmd_getVersion(const char* arg, size_t len);
 
+void cmd_homeMotors(const char* arg, size_t len);
+
 void cmd_printPosition(const char* arg, size_t len);
 
 
@@ -85,7 +88,7 @@ constexpr std::array cmdTable{
     Command{"SA", cmd_notImplemented},
     Command{"SE", cmd_notImplemented},
     Command{"VE", cmd_getVersion},
-    Command{"AC", cmd_notImplemented},
+    Command{"AC", cmd_homeMotors},
     Command{"PP", cmd_printPosition},
     Command{"PAZ", cmd_setAzimuthPID},
     Command{"PEL", cmd_setElevationPID},
@@ -110,12 +113,11 @@ void cmd_stopAutoTrack(const char* arg, size_t len)
 
 EncoderPosition setPoint = {0,0};
 
-// todo read float and either send floats or convert flaot to setPoint
 void cmd_setAzimuth(const char* arg, size_t len)
 {
     double newAzimuth = std::atof(arg);
     printf("setting target azimuth to %.1f deg\n", newAzimuth);
-    setPoint.azi = (std::int32_t)newAzimuth*config::encoder::AZI_PULSE_PER_DEG;
+    setPoint.azi = (std::int32_t)(newAzimuth*config::encoder::AZI_PULSE_PER_DEG);
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
         .position = setPoint,
@@ -125,12 +127,11 @@ void cmd_setAzimuth(const char* arg, size_t len)
     motorCommandQueueSend(cmd);
 }
 
-// todo read float and either send floats or convert flaot to setPoint
 void cmd_setElevation(const char* arg, size_t len)
 {
     double newElevation = std::atof(arg);
     printf("setting target elevation to %.1f deg\n", newElevation);
-    setPoint.ele = (std::int32_t)newElevation*config::encoder::ELE_PULSE_PER_DEG;
+    setPoint.ele = (std::int32_t)(newElevation*config::encoder::ELE_PULSE_PER_DEG);
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
         .position = setPoint,
@@ -143,6 +144,11 @@ void cmd_setElevation(const char* arg, size_t len)
 void cmd_getVersion(const char* arg, size_t len)
 {
     printf("Version: %u.%u.%u\n", config::version::mayor, config::version::minor, config::version::bugfix);
+}
+
+void cmd_homeMotors(const char* arg, size_t len)
+{
+    homeMotors();
 }
 
 void cmd_setAzimuthPID(const char* arg, size_t len)
