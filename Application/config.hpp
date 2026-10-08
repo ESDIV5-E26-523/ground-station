@@ -27,27 +27,29 @@ namespace config
         constexpr std::uint32_t ELE_R_PWM = 5;
         constexpr std::uint32_t ELE_R_EN =  4;
 
-        constexpr double AZI_KP = 0.5;
-        constexpr double AZI_KI = 1;
-        constexpr double AZI_KD = 0.06;
+        // todo these parameters are scuffed, but work change them into something real and calculated
+        constexpr double AZI_KP = 500.0;
+        constexpr double AZI_KI = 0.0;
+        constexpr double AZI_KD = 0.0;
 
-        constexpr double ELE_KP = 0.5;
-        constexpr double ELE_KI = 1;
-        constexpr double ELE_KD = 0.06;
+        // todo these parameters are scuffed, but work change them into something real and calculated
+        constexpr double ELE_KP = 500.0;
+        constexpr double ELE_KI = 0.0;
+        constexpr double ELE_KD = 0.0;
 
         constexpr std::uint32_t PWM_FREQ =  20000;
     } // namespace motor
 
     namespace encoder
     {
-        constexpr std::uint32_t AZI_A =     11;
-        constexpr std::uint32_t AZI_B =     10;
-        constexpr std::uint32_t AZI_PULSE_PER_ROT = 1800; // 0.2 degrees per pulse //todo double-check number
+        constexpr std::uint32_t AZI_A =     10;
+        constexpr std::uint32_t AZI_B =     11;
+        constexpr std::uint32_t AZI_PULSE_PER_ROT = 3600; // 0.1 degrees per pulse
         constexpr std::uint32_t AZI_PULSE_PER_DEG = AZI_PULSE_PER_ROT/360;
 
-        constexpr std::uint32_t ELE_A =     9;
-        constexpr std::uint32_t ELE_B =     8;
-        constexpr std::uint32_t ELE_PULSE_PER_ROT = 1800; // 0.2 degrees per pulse //todo double-check number
+        constexpr std::uint32_t ELE_A =     8;
+        constexpr std::uint32_t ELE_B =     9;
+        constexpr std::uint32_t ELE_PULSE_PER_ROT = 3600; // 0.1 degrees per pulse
         constexpr std::uint32_t ELE_PULSE_PER_DEG = ELE_PULSE_PER_ROT/360;
 
         constexpr std::uint32_t sampleTimeMs = 20;

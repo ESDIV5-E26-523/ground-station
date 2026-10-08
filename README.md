@@ -19,6 +19,21 @@ Open a connection to the pico (replace `/dev/ttyACM0` with the serial port you a
 picocom /dev/ttyACM0 --echo
 ```
 
+### AC
+Before using `EL` be sure to auto home elevation by calling `AC`.
+Elevation will then be moved to both extrema, and then return to pointing straight up.
+The encoders will then be reset
+
+### EL
+Enter a new absolute elevation angle in degrees.
+0 is straight up, negative angles are towards the front (where the cable boxes are located).
+Positive angles are the other way (duh)
+
+### AZ
+Enter a new absolute azimuth angle in degrees.
+Positive angles are clockwise (seen from the top of the base) away from zero.
+Negative angles are counter-clockwise (seen from the top of the base) away from zero.
+
 run `HH` to see all available commands
 
 ## Roadmap
