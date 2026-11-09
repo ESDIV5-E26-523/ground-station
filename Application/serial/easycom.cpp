@@ -76,26 +76,75 @@ struct Command
     CommandFunc func;
 };
 
+// constexpr std::array cmdTable{
+//     Command{"AT", cmd_autoTrack},
+//     Command{"SAT", cmd_stopAutoTrack},
+//     Command{"AZ", cmd_setAzimuth},
+//     Command{"EL", cmd_setElevation},
+//     Command{"ML", cmd_notImplemented},
+//     Command{"MR", cmd_notImplemented},
+//     Command{"MU", cmd_notImplemented},
+//     Command{"MD", cmd_notImplemented},
+//     Command{"SA", cmd_notImplemented},
+//     Command{"SE", cmd_notImplemented},
+//     Command{"VE", cmd_getVersion},
+//     Command{"AC", cmd_homeMotors},
+//     Command{"PP", cmd_printPosition},
+//     Command{"PAZ", cmd_setAzimuthPID},
+//     Command{"PEL", cmd_setElevationPID},
+//     Command{"DBG", cmd_enterDebug},
+//     Command{"SDBG", cmd_exitDebug},
+//     Command{"HH", cmd_listCommands},
+// };
+
+
 constexpr std::array cmdTable{
-    Command{"AT", cmd_autoTrack},
-    Command{"SAT", cmd_stopAutoTrack},
-    Command{"AZ", cmd_setAzimuth},
-    Command{"EL", cmd_setElevation},
-    Command{"ML", cmd_notImplemented},
-    Command{"MR", cmd_notImplemented},
-    Command{"MU", cmd_notImplemented},
-    Command{"MD", cmd_notImplemented},
-    Command{"SA", cmd_notImplemented},
-    Command{"SE", cmd_notImplemented},
-    Command{"VE", cmd_getVersion},
-    Command{"AC", cmd_homeMotors},
-    Command{"PP", cmd_printPosition},
-    Command{"PAZ", cmd_setAzimuthPID},
-    Command{"PEL", cmd_setElevationPID},
-    Command{"DBG", cmd_enterDebug},
-    Command{"SDBG", cmd_exitDebug},
-    Command{"HH", cmd_listCommands},
+    // EASYCOMM II
+    Command{"AZ", cmd_setAzimuth},      // Azimuth		        number - 1 decimal place (XXX.X)
+    Command{"EL", cmd_setElevation},    // Elevation		    number - 1 decimal place (YYY.Y)
+
+    Command{"UP", cmd_notImplemented},  // Uplink freq		    in Hertz
+    Command{"DN", cmd_notImplemented},  // Downlink freq	    in Hertz
+    Command{"DM", cmd_notImplemented},  // Downlink Mode	    ascii, eg SSB, FM
+    Command{"UM", cmd_notImplemented},  // Uplink Mode		    ascii, eg SSB, FM
+    Command{"DR", cmd_notImplemented},  // Downlink Radio	    number
+    Command{"UR", cmd_notImplemented},  // Uplink Radio		    number
+
+    Command{"ML", cmd_notImplemented},  // Move Left
+    Command{"MR", cmd_notImplemented},  // Move Right
+    Command{"MU", cmd_notImplemented},  // Move Up
+    Command{"MD", cmd_notImplemented},  // Move Down
+
+    Command{"SA", cmd_notImplemented},  // Stop azimuth moving
+    Command{"SE", cmd_notImplemented},  // Stop elevation moving
+
+    Command{"AO", cmd_notImplemented},  // AOS
+    Command{"LO", cmd_notImplemented},  // LOS
+    Command{"OP", cmd_notImplemented},  // Set output		    number
+    Command{"IP", cmd_notImplemented},  // Read an input		number
+    Command{"AN", cmd_notImplemented},  // Read analogue input	number
+
+    Command{"ST", cmd_notImplemented},  // Set time		        YY:MM:DD:HH:MM:SS
+    Command{"VE", cmd_getVersion},      // Request Version
+
+    // Custom commands
+    Command{"STOP", cmd_notImplemented},    // Stop Azimuth and Elevation
+    Command{"HOME", cmd_homeMotors},        // Move both axes to zero position
+    Command{"HELP", cmd_listCommands},      // Print all implemented commands
+    Command{"PID", cmd_notImplemented},     // Set PID Parameters
+    Command{"DBG", cmd_enterDebug},         // Start Debugging task
+    Command{"SDBG", cmd_exitDebug},         // Stop Debugging task
 };
+
+
+
+
+
+
+
+
+
+
 
 
 void cmd_autoTrack(const char* arg, size_t len)
