@@ -48,7 +48,13 @@ HH                  Print all valid commands
 void cmd_azimuth(const char* arg, size_t len);
 void cmd_elevation(const char* arg, size_t len);
 
+void cmd_stopAzimuth(const char* arg, size_t len);
+void cmd_stopElevation(const char* arg, size_t len);
+
 void cmd_getVersion(const char* arg, size_t len);
+
+
+void cmd_stopAll(const char* arg, size_t len);
 
 void cmd_homeMotors(const char* arg, size_t len);
 
@@ -77,7 +83,7 @@ struct Command
 //! Due to the (lazy) way the command handler is implemented, the command table must be sorted from longest command to shortest
 constexpr std::array cmdTable{
     // Custom commands
-    Command{"STOP", cmd_notImplemented},    // Stop Azimuth and Elevation
+    Command{"STOP", cmd_stopAll},    // Stop Azimuth and Elevation
     Command{"HOME", cmd_homeMotors},        // Move both axes to zero position
     Command{"HELP", cmd_listCommands},      // Print all implemented commands
     Command{"SDBG", cmd_exitDebug},         // Stop Debugging task
@@ -101,8 +107,8 @@ constexpr std::array cmdTable{
     Command{"MU", cmd_notImplemented},  // Move Up
     Command{"MD", cmd_notImplemented},  // Move Down
 
-    Command{"SA", cmd_notImplemented},  // Stop azimuth moving
-    Command{"SE", cmd_notImplemented},  // Stop elevation moving
+    Command{"SA", cmd_stopAzimuth},  // Stop azimuth moving
+    Command{"SE", cmd_stopElevation},  // Stop elevation moving
 
     Command{"AO", cmd_notImplemented},  // AOS
     Command{"LO", cmd_notImplemented},  // LOS
@@ -159,10 +165,42 @@ void cmd_elevation(const char* arg, size_t len)
     motorCommandQueueSend(cmd);
 }
 
+void cmd_stopAzimuth(const char* arg, size_t len)
+{
+    EncoderPosition pos = getEncoderPosition();
+    setPoint.azi = pos.azi;
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = setPoint,
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
+}
+
+void cmd_stopElevation(const char* arg, size_t len)
+{
+    EncoderPosition pos = getEncoderPosition();
+    setPoint.ele = pos.ele;
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = setPoint,
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
+}
+
 
 void cmd_getVersion(const char* arg, size_t len)
 {
     printf("Version: %u.%u.%u\n", config::version::mayor, config::version::minor, config::version::bugfix);
+}
+
+void cmd_stopAll(const char* arg, size_t len)
+{
+    cmd_stopElevation(arg, len);
+    cmd_stopAzimuth(arg, len);
 }
 
 void cmd_homeMotors(const char* arg, size_t len)
@@ -279,8 +317,6 @@ void cmd_exitDebug(const char* arg, size_t len)
         printf("debug already deactive\n");
     }
 }
-
-
 
 void cmd_listCommands(const char* arg, size_t len)
 {
