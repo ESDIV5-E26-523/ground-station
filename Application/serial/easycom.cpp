@@ -194,7 +194,7 @@ void cmd_stopElevation(const char* arg, size_t len)
 
 void cmd_getVersion(const char* arg, size_t len)
 {
-    printf("Version: %u.%u.%u\n", config::version::mayor, config::version::minor, config::version::bugfix);
+    printf("VEpico_gs,%u.%u.%u\n", config::version::mayor, config::version::minor, config::version::bugfix);
 }
 
 void cmd_stopAll(const char* arg, size_t len)
