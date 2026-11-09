@@ -45,10 +45,8 @@ HH                  Print all valid commands
 */
 
 
-void cmd_autoTrack(const char* arg, size_t len);
-void cmd_stopAutoTrack(const char* arg, size_t len);
-void cmd_setAzimuth(const char* arg, size_t len);
-void cmd_setElevation(const char* arg, size_t len);
+void cmd_azimuth(const char* arg, size_t len);
+void cmd_elevation(const char* arg, size_t len);
 
 void cmd_getVersion(const char* arg, size_t len);
 
@@ -76,32 +74,20 @@ struct Command
     CommandFunc func;
 };
 
-// constexpr std::array cmdTable{
-//     Command{"AT", cmd_autoTrack},
-//     Command{"SAT", cmd_stopAutoTrack},
-//     Command{"AZ", cmd_setAzimuth},
-//     Command{"EL", cmd_setElevation},
-//     Command{"ML", cmd_notImplemented},
-//     Command{"MR", cmd_notImplemented},
-//     Command{"MU", cmd_notImplemented},
-//     Command{"MD", cmd_notImplemented},
-//     Command{"SA", cmd_notImplemented},
-//     Command{"SE", cmd_notImplemented},
-//     Command{"VE", cmd_getVersion},
-//     Command{"AC", cmd_homeMotors},
-//     Command{"PP", cmd_printPosition},
-//     Command{"PAZ", cmd_setAzimuthPID},
-//     Command{"PEL", cmd_setElevationPID},
-//     Command{"DBG", cmd_enterDebug},
-//     Command{"SDBG", cmd_exitDebug},
-//     Command{"HH", cmd_listCommands},
-// };
-
-
+//! Due to the (lazy) way the command handler is implemented, the command table must be sorted from longest command to shortest
 constexpr std::array cmdTable{
+    // Custom commands
+    Command{"STOP", cmd_notImplemented},    // Stop Azimuth and Elevation
+    Command{"HOME", cmd_homeMotors},        // Move both axes to zero position
+    Command{"HELP", cmd_listCommands},      // Print all implemented commands
+    Command{"SDBG", cmd_exitDebug},         // Stop Debugging task
+    Command{"DBG", cmd_enterDebug},         // Start Debugging task
+    Command{"PID", cmd_notImplemented},     // Set PID Parameters
+
+
     // EASYCOMM II
-    Command{"AZ", cmd_setAzimuth},      // Azimuth		        number - 1 decimal place (XXX.X)
-    Command{"EL", cmd_setElevation},    // Elevation		    number - 1 decimal place (YYY.Y)
+    Command{"AZ", cmd_azimuth},      // Azimuth		        number - 1 decimal place (XXX.X)
+    Command{"EL", cmd_elevation},    // Elevation		    number - 1 decimal place (YYY.Y)
 
     Command{"UP", cmd_notImplemented},  // Uplink freq		    in Hertz
     Command{"DN", cmd_notImplemented},  // Downlink freq	    in Hertz
@@ -126,46 +112,22 @@ constexpr std::array cmdTable{
 
     Command{"ST", cmd_notImplemented},  // Set time		        YY:MM:DD:HH:MM:SS
     Command{"VE", cmd_getVersion},      // Request Version
-
-    // Custom commands
-    Command{"STOP", cmd_notImplemented},    // Stop Azimuth and Elevation
-    Command{"HOME", cmd_homeMotors},        // Move both axes to zero position
-    Command{"HELP", cmd_listCommands},      // Print all implemented commands
-    Command{"PID", cmd_notImplemented},     // Set PID Parameters
-    Command{"DBG", cmd_enterDebug},         // Start Debugging task
-    Command{"SDBG", cmd_exitDebug},         // Stop Debugging task
 };
 
 
-
-
-
-
-
-
-
-
-
-
-void cmd_autoTrack(const char* arg, size_t len)
-{
-    std::int32_t satID = std::atoi(arg);
-    printf("starting autotrack of satellite %i\n", satID);
-}
-
-void cmd_stopAutoTrack(const char* arg, size_t len)
-{
-    //"LIES and DECEPTION"
-    // - Malthe Sennels
-    printf("Stopping autotrack of satellite\n");
-}
-
 EncoderPosition setPoint = {0,0};
 
-void cmd_setAzimuth(const char* arg, size_t len)
+void cmd_azimuth(const char* arg, size_t len)
 {
+    if (len == 0)
+    {
+        EncoderPosition pos = getEncoderPosition();
+        double azi = (double)pos.azi / (double)config::encoder::AZI_PULSE_PER_DEG;
+        printf("AZ%.1f\n", azi);
+        return;
+    }
+
     double newAzimuth = std::atof(arg);
-    printf("setting target azimuth to %.1f deg\n", newAzimuth);
     setPoint.azi = (std::int32_t)(newAzimuth*config::encoder::AZI_PULSE_PER_DEG);
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
@@ -176,10 +138,17 @@ void cmd_setAzimuth(const char* arg, size_t len)
     motorCommandQueueSend(cmd);
 }
 
-void cmd_setElevation(const char* arg, size_t len)
+void cmd_elevation(const char* arg, size_t len)
 {
+    if (len == 0)
+    {
+        EncoderPosition pos = getEncoderPosition();
+        double ele = (double)pos.ele / (double)config::encoder::ELE_PULSE_PER_DEG;
+        printf("EL%.1f\n", ele);
+        return;
+    }
+
     double newElevation = std::atof(arg);
-    printf("setting target elevation to %.1f deg\n", newElevation);
     setPoint.ele = (std::int32_t)(newElevation*config::encoder::ELE_PULSE_PER_DEG);
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
@@ -189,6 +158,7 @@ void cmd_setElevation(const char* arg, size_t len)
     // I will buy 1 (one) beer if im proven wrong here
     motorCommandQueueSend(cmd);
 }
+
 
 void cmd_getVersion(const char* arg, size_t len)
 {
@@ -331,18 +301,33 @@ void cmd_notImplemented(const char* arg, size_t len)
     printf("command is not implemented yet\n");
 }
 
-void handleInput(const char* input, std::size_t inputLength)
+//! this function will change input, as strtok changes its inputs
+// This function splits input based on spaces and then for each substring,
+// Checks if it matches a command, and then executes that command
+void handleInput(char* input, std::size_t inputLength)
 {
-    for (size_t i = 0; i < cmdTable.size(); i++)
+    char* token = std::strtok(input, " ");
+
+    while (token != NULL)
     {
-        const std::size_t cmdLength = std::strlen(cmdTable[i].cmd);
-        if (inputLength >= cmdLength &&
-            std::strncmp(cmdTable[i].cmd, input, cmdLength) == 0)
+        bool broke = false;
+        std::size_t tokenLen = std::strlen(token);
+        for (size_t i = 0; i < cmdTable.size(); i++)
         {
-            cmdTable[i].func(input+cmdLength, inputLength-cmdLength);
-            return;
+            std::size_t cmdLen = std::strlen(cmdTable[i].cmd);
+            if (tokenLen >= cmdLen &&
+                std::strncmp(cmdTable[i].cmd, token, cmdLen) == 0)
+            {
+                cmdTable[i].func(token + cmdLen, tokenLen - cmdLen);
+                broke = true;
+                break;
+            }
         }
+        if (!broke)
+        {
+            printf("unknown command, try 'HELP'\n");
+        }
+
+        token = strtok(NULL, " ");
     }
-    
-    printf("unknown command, try 'HH'\n");
 }

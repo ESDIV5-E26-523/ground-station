@@ -2,4 +2,4 @@
 
 #include <cstddef>
 
-void handleInput(const char* input, std::size_t inputLength);
+void handleInput(char* input, std::size_t inputLength);
