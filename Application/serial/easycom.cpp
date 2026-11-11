@@ -48,6 +48,11 @@ HH                  Print all valid commands
 void cmd_azimuth(const char* arg, size_t len);
 void cmd_elevation(const char* arg, size_t len);
 
+void cmd_moveLeft(const char* arg, size_t len);
+void cmd_moveRight(const char* arg, size_t len);
+void cmd_moveUp(const char* arg, size_t len);
+void cmd_moveDown(const char* arg, size_t len);
+
 void cmd_stopAzimuth(const char* arg, size_t len);
 void cmd_stopElevation(const char* arg, size_t len);
 
@@ -102,10 +107,10 @@ constexpr std::array cmdTable{
     Command{"DR", cmd_notImplemented},  // Downlink Radio	    number
     Command{"UR", cmd_notImplemented},  // Uplink Radio		    number
 
-    Command{"ML", cmd_notImplemented},  // Move Left
-    Command{"MR", cmd_notImplemented},  // Move Right
-    Command{"MU", cmd_notImplemented},  // Move Up
-    Command{"MD", cmd_notImplemented},  // Move Down
+    Command{"ML", cmd_moveLeft},  // Move Left
+    Command{"MR", cmd_moveRight},  // Move Right
+    Command{"MU", cmd_moveUp},  // Move Up
+    Command{"MD", cmd_moveDown},  // Move Down
 
     Command{"SA", cmd_stopAzimuth},  // Stop azimuth moving
     Command{"SE", cmd_stopElevation},  // Stop elevation moving
@@ -156,6 +161,79 @@ void cmd_elevation(const char* arg, size_t len)
 
     double newElevation = std::atof(arg);
     setPoint.ele = (std::int32_t)(newElevation*config::encoder::ELE_PULSE_PER_DEG);
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = setPoint,
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
+}
+
+//! BAD implementation for now
+// set setpoint = to -200deg or currentpos -40 deg
+void cmd_moveLeft(const char* arg, size_t len)
+{
+    EncoderPosition pos = getEncoderPosition();
+    if ( pos.azi < -160 * config::encoder::AZI_PULSE_PER_DEG )
+    {
+        setPoint.azi = pos.azi - 40 * config::encoder::AZI_PULSE_PER_DEG;
+    }
+    else
+    {
+        setPoint.azi = -200 * config::encoder::AZI_PULSE_PER_DEG;
+    }
+
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = setPoint,
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
+}
+//! BAD implementation for now
+// set setpoint = to +200deg or currentpos +40 deg
+void cmd_moveRight(const char* arg, size_t len)
+{
+    EncoderPosition pos = getEncoderPosition();
+    if ( pos.azi > 160 * config::encoder::AZI_PULSE_PER_DEG )
+    {
+        setPoint.azi = pos.azi + 40 * config::encoder::AZI_PULSE_PER_DEG;
+    }
+    else
+    {
+        setPoint.azi = 200 * config::encoder::AZI_PULSE_PER_DEG;
+    }
+    
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = setPoint,
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
+}
+//! BAD implementation for now
+// set setpoint = to +95deg
+void cmd_moveUp(const char* arg, size_t len)
+{
+    setPoint.ele = 95 * config::encoder::ELE_PULSE_PER_DEG;
+    
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = setPoint,
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
+}
+//! BAD implementation for now
+// set setpoint = to -95deg
+void cmd_moveDown(const char* arg, size_t len)
+{
+    setPoint.ele = -95 * config::encoder::ELE_PULSE_PER_DEG;
+    
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
         .position = setPoint,
