@@ -13,38 +13,7 @@
 #include "serial/debug_tasks.hpp"
 #include "config.hpp"
 
-/*
-The communication protocol, see https://github.com/aausat/C3-351-yagi-control/blob/hamlib/ESP32/GS_easycomm2_controller/GS_easycomm2_controller.ino
-
-RPI <-> PICO2 uses the easycomm2 standard for communication (see https://jensd.dk/doc/yaesu/ for explanation).
-The following commands are implemented:
-Command             Meaning                     Parameters
--------             --------                    --------
-AT                  AutoTrack (AAU GS only)     satID - int of length 5 eg.32788 AKA AAUSAT II
-SAT                 Stop Auto Tracking (only works when AT has been called)
-
-AZ                  Azimuth                     number - 1 decimal place (XXX.X)
-EL                  Elevation                   number - 1 decimal place (YYY.Y)
-
-ML                  Move left                   
-MR                  Move right
-MU                  Move up
-MD                  Move down
-SA                  Stop azimuth
-SE                  Stop elevation
-
-VE                  Request version
-AC                  Automaticaly Calibrate min. and max. voltage values read from AZ and EL potentiometers on motors
-PP                  Print Position of antenna in AZ and EL
-
-PAZ                 Update Azimuth PID params   Kp, Ki, Kd - 2 decimal places (pp.pp), (ii.ii), (dd.dd)
-PEL                 Update Elevation PID params Kp, Ki, Kd - 2 decimal places (pp.pp), (ii.ii), (dd.dd)
-DBG                 Enter debug mode
-SDBG                Exit debug mode
-HH                  Print all valid commands
-*/
-
-
+// EASYCOMM II commands
 void cmd_azimuth(const char* arg, size_t len);
 void cmd_elevation(const char* arg, size_t len);
 
@@ -59,12 +28,12 @@ void cmd_stopElevation(const char* arg, size_t len);
 void cmd_getVersion(const char* arg, size_t len);
 
 
+// Custom commands
+
 void cmd_stopAll(const char* arg, size_t len);
 
 void cmd_homeMotors(const char* arg, size_t len);
-
-void cmd_printPosition(const char* arg, size_t len);
-
+void cmd_calibrate(const char* arg, size_t len);
 
 void cmd_setAzimuthPID(const char* arg, size_t len);
 void cmd_setElevationPID(const char* arg, size_t len);
@@ -73,7 +42,6 @@ void cmd_enterDebug(const char* arg, size_t len);
 void cmd_exitDebug(const char* arg, size_t len);
 
 void cmd_listCommands(const char* arg, size_t len);
-
 void cmd_notImplemented(const char* arg, size_t len);
 
 
@@ -94,6 +62,7 @@ constexpr std::array cmdTable{
     Command{"SDBG", cmd_exitDebug},         // Stop Debugging task
     Command{"DBG", cmd_enterDebug},         // Start Debugging task
     Command{"PID", cmd_notImplemented},     // Set PID Parameters
+    Command{"CAL", cmd_calibrate},          // Reset encoder position, call when at 0,0
 
 
     // EASYCOMM II
@@ -286,6 +255,12 @@ void cmd_homeMotors(const char* arg, size_t len)
     homeMotors();
 }
 
+// Just resets encoder values for now
+void cmd_calibrate(const char* arg, size_t len)
+{
+    resetEncoderPosition();
+}
+
 void cmd_setAzimuthPID(const char* arg, size_t len)
 {
     if (len != 17)
@@ -361,16 +336,6 @@ void cmd_setElevationPID(const char* arg, size_t len)
     // I will buy 1 (one) beer if im proven wrong here
     motorCommandQueueSend(cmd);
 }
-
-void cmd_printPosition(const char* arg, size_t len)
-{
-    EncoderPosition pos = getEncoderPosition();
-    double ele = (double)pos.ele / (double)config::encoder::ELE_PULSE_PER_DEG;
-    double azi = (double)pos.azi / (double)config::encoder::AZI_PULSE_PER_DEG;
-    printf("Raw encoder: EL: %i   AZ: %i\n", pos.ele, pos.azi);
-    printf("Angles:      EL: %.1f   AZ: %.1f\n", ele, azi);
-}
-
 
 void cmd_enterDebug(const char* arg, size_t len)
 {
