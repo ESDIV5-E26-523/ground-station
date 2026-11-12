@@ -242,6 +242,15 @@ void motorControlTask(void *p)
         double aziResult = aziPID.compute(currentPos.azi);
         double eleResult = elePID.compute(currentPos.ele);
 
+        if ((currentPos.azi >= config::encoder::AZI_MAX) && (aziResult > 0))
+        {
+            aziResult = 0;
+        }
+        else if ((currentPos.azi <= config::encoder::AZI_MIN) && (aziResult < 0))
+        {
+            aziResult = 0;
+        }
+
         if (xSemaphoreTake(motorDebugMutex, 0) == pdTRUE)
         {
             motorDebugStatus.aziPosition = currentPos.azi;

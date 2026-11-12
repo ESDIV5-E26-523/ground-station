@@ -47,6 +47,10 @@ namespace config
         constexpr std::uint32_t AZI_PULSE_PER_ROT = 3600; // 0.1 degrees per pulse
         constexpr std::uint32_t AZI_PULSE_PER_DEG = AZI_PULSE_PER_ROT/360;
 
+        constexpr std::int32_t AZI_DEG_LIMIT = 200; // degrees, the azimuth can only rotate this far in either direction
+        constexpr std::int32_t AZI_MAX = AZI_DEG_LIMIT * AZI_PULSE_PER_DEG;
+        constexpr std::int32_t AZI_MIN = -AZI_MAX;
+
         constexpr std::uint32_t ELE_A =     8;
         constexpr std::uint32_t ELE_B =     9;
         constexpr std::uint32_t ELE_PULSE_PER_ROT = 3600; // 0.1 degrees per pulse
