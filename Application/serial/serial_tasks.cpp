@@ -1,5 +1,7 @@
 #include "serial_tasks.hpp"
 
+#include <cctype>
+
 #include "stdlib.h"
 #include "stdio.h"
 
@@ -53,7 +55,7 @@ void serialRecieveTask(void *p)
         }
         else if (idx < BUFSIZE -1)
         {
-            buffer[idx] = (char)c;
+            buffer[idx] = (char)std::toupper(c); // makes command entering easier for the user
             idx++;
         }
     }

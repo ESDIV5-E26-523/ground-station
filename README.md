@@ -19,10 +19,12 @@ Open a connection to the pico (replace `/dev/ttyACM0` with the serial port you a
 picocom /dev/ttyACM0 --echo
 ```
 
-### AC
-Before using `EL` be sure to auto home elevation by calling `AC`.
-Elevation will then be moved to both extrema, and then return to pointing straight up.
-The encoders will then be reset
+### Homing and Calibration
+As the encoders used for the ground station are relative encoders, the controller has no idea about its orientation at startup.
+You have some options for getting the GS to a known state:
+- Manually move the azimuth such that the antenna points towards north, then move the elevation to 0 (straight up)  
+    Then call `CAL` to set encoder values to 0
+- Call `HOME` to perform automatic homing of the GS axes (this currently only works with elevation)
 
 ### EL
 Enter a new absolute elevation angle in degrees.
@@ -31,10 +33,10 @@ Positive angles are the other way (duh)
 
 ### AZ
 Enter a new absolute azimuth angle in degrees.
-Positive angles are clockwise (seen from the top of the base) away from zero.
-Negative angles are counter-clockwise (seen from the top of the base) away from zero.
+Positive angles are clockwise (seen from the top of the base) away from zero (north).
+Negative angles are counter-clockwise (seen from the top of the base) away from zero (north).
 
-run `HH` to see all available commands
+run `HELP` to see all available commands
 
 ## Roadmap
 Some things that i know right now that needs to be implemented:

@@ -10,7 +10,7 @@ namespace config
     namespace version
     {
         constexpr std::uint8_t mayor =      0;
-        constexpr std::uint8_t minor =      0;
+        constexpr std::uint8_t minor =      1;
         constexpr std::uint8_t bugfix =     0;
     } // namespace version
     
