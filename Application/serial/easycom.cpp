@@ -44,7 +44,6 @@ void cmd_exitDebug(const char* arg, size_t len);
 void cmd_logAzimuth(const char* arg, size_t len);
 void cmd_logElevation(const char* arg, size_t len);
 
-
 void cmd_listCommands(const char* arg, size_t len);
 void cmd_notImplemented(const char* arg, size_t len);
 
@@ -67,6 +66,8 @@ constexpr std::array cmdTable{
     Command{"DBG", cmd_enterDebug},         // Start Debugging task
     Command{"PID", cmd_notImplemented},     // Set PID Parameters
     Command{"CAL", cmd_calibrate},          // Reset encoder position, call when at 0,0
+    Command{"LAZ", cmd_logAzimuth},         // move while logging
+    Command{"LEL", cmd_logElevation},       // move while logging
 
 
     // EASYCOMM II
