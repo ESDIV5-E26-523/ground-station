@@ -15,6 +15,7 @@
 
 
 void serialDebugTask(void *p);
+void serialLogTask(void *p);
 
 namespace
 {
@@ -30,6 +31,24 @@ bool setupDebug()
     BaseType_t result = xTaskCreate(
         serialDebugTask,
         "DebugThread",
+        config::task::debug::stack,
+        NULL,
+        config::task::debug::priority,
+        &debugTask
+    );
+
+    return result == pdPASS;
+}
+
+bool setupLogging()
+{
+    if (debugTask != nullptr)
+    {
+        return false;
+    }
+    BaseType_t result = xTaskCreate(
+        serialLogTask,
+        "LogThread",
         config::task::debug::stack,
         NULL,
         config::task::debug::priority,
@@ -92,5 +111,28 @@ void serialDebugTask(void *p)
         printf("\033[u"); // restore cursor
         
         xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(500));
+    }
+}
+
+void serialLogTask(void *p)
+{
+    TickType_t lastWake = xTaskGetTickCount();
+    MotorDebugStatus motorStatus{};
+
+    printf("encoderAZI;encoderELE;setpointAZI;setpointELE;pidAZI;pidELE\n");
+
+    while(1)
+    {
+        getMotorDebugStatus(motorStatus);
+        printf("%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
+            motorStatus.aziPosition,
+            motorStatus.elePosition,
+            motorStatus.aziSetpoint,
+            motorStatus.eleSetpoint,
+            motorStatus.aziOutput,
+            motorStatus.eleOutput
+        );
+
+        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(20));
     }
 }
