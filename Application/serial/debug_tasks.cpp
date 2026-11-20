@@ -133,6 +133,6 @@ void serialLogTask(void *p)
             motorStatus.eleOutput
         );
 
-        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(100));
+        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(20));
     }
 }
