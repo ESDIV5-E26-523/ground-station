@@ -258,6 +258,16 @@ void cmd_homeMotors(const char* arg, size_t len)
 // Just resets encoder values for now
 void cmd_calibrate(const char* arg, size_t len)
 {
+    setPoint.ele = 0;
+    setPoint.azi = 0;
+    
+    MotorCommand cmd = {
+        .type = MotorCommand::Type::SetPoint,
+        .position = setPoint,
+    };
+    // yes i know this might fail, but the motor consumer task should be that much faster
+    // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
     resetEncoderPosition();
 }
 

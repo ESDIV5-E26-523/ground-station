@@ -19,7 +19,7 @@ std::atomic<std::int32_t> aziCount(0);
 std::atomic<std::int32_t> eleCount(0);
 
 // from https://forums.raspberrypi.com/viewtopic.php?t=314186#p1881898
-void gpioCallback(uint gpio, std::uint32_t eventMask)
+void gpioCallback(uint gpio, std::uint32_t eventMask) //TODO: Make real quadrature encoder... measure rising and falling on both edges.... :D
 {
     if (gpio == config::encoder::AZI_A)
     {
