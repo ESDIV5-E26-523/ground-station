@@ -233,8 +233,8 @@ void motorControlTask(void *p)
             switch (command.type)
             {
             case MotorCommand::Type::SetPoint:
-                aziPID.setPoint(command.position.azi);
-                elePID.setPoint(command.position.ele);
+                aziProfile.setPoint(command.position.azi);
+                eleProfile.setPoint(command.position.ele);
                 break;
 
             case MotorCommand::Type::SetAziPID:
@@ -284,12 +284,14 @@ void motorControlTask(void *p)
             motorDebugStatus.aziPosition = currentPos.azi;
             motorDebugStatus.elePosition = currentPos.ele;
 
-            motorDebugStatus.aziOutput = aziPwm;
-            motorDebugStatus.eleOutput = elePwm;
+            motorDebugStatus.aziPwm = aziPwm;
+            motorDebugStatus.elePwm = elePwm;
 
-            motorDebugStatus.aziSetpoint = aziProfile.getSetpoint();
-            motorDebugStatus.eleSetpoint = eleProfile.getSetpoint();
+            motorDebugStatus.aziPidSetpoint = aziPID.getSetpoint();
+            motorDebugStatus.elePidSetpoint = elePID.getSetpoint();
 
+            motorDebugStatus.aziProfileSetpoint = aziProfile.getSetpoint();
+            motorDebugStatus.eleProfileSetpoint = eleProfile.getSetpoint();
             xSemaphoreGive(motorDebugMutex);
         }
 

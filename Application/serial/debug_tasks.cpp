@@ -98,15 +98,21 @@ void serialDebugTask(void *p)
         );
         printf(
             "\033[2K"
-            "PID outputs: EL: %.1f, AZ: %.1f\n",
-            motorStatus.eleOutput,
-            motorStatus.aziOutput
+            "PWM outputs: EL: %.1f, AZ: %.1f\n",
+            motorStatus.elePwm,
+            motorStatus.aziPwm
         );
         printf(
             "\033[2K"
             "PID setpoints: EL: %.1f, AZ: %.1f\n",
-            motorStatus.eleSetpoint,
-            motorStatus.aziSetpoint
+            motorStatus.elePidSetpoint,
+            motorStatus.aziPidSetpoint
+        );
+        printf(
+            "\033[2K"
+            "Profile setpoints: EL: %.1f, AZ: %.1f\n",
+            motorStatus.eleProfileSetpoint,
+            motorStatus.aziProfileSetpoint
         );
         printf("\033[u"); // restore cursor
         
@@ -119,18 +125,28 @@ void serialLogTask(void *p)
     TickType_t lastWake = xTaskGetTickCount();
     MotorDebugStatus motorStatus{};
 
-    printf("encoderAZI;encoderELE;setpointAZI;setpointELE;pidAZI;pidELE\n");
+    printf("encoderAZI;"
+        "encoderELE;"
+        "setpointProfileAZI;"
+        "setpointProfileELE;"
+        "setpointPidAZI;"
+        "setpointPidELE;"
+        "pwmAZI;"
+        "pwmELE\n"
+    );
 
     while(1)
     {
         getMotorDebugStatus(motorStatus);
-        printf("%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
+        printf("%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
             motorStatus.aziPosition,
             motorStatus.elePosition,
-            motorStatus.aziSetpoint,
-            motorStatus.eleSetpoint,
-            motorStatus.aziOutput,
-            motorStatus.eleOutput
+            motorStatus.aziProfileSetpoint,
+            motorStatus.eleProfileSetpoint,
+            motorStatus.aziPidSetpoint,
+            motorStatus.elePidSetpoint,
+            motorStatus.aziPwm,
+            motorStatus.elePwm
         );
 
         xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(20));
