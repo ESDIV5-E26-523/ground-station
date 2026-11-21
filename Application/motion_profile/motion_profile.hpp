@@ -32,3 +32,5 @@ public:
     std::tuple<double, double> compute(void);
 
 };
+
+double vel2pwm(double velocity);

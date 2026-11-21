@@ -36,9 +36,8 @@ std::tuple<double, double> motion_profile::compute(void)
     double error = _setpoint - _position;
     double distance = std::abs(error);
 
+    // Get the sign of the error - used to determine which way to accelerate
     double direction = std::signbit(error) ? -1.0 : 1.0;
-
-    // todo get a sign variable here
 
     if (distance < 0.05 && std::abs(_velocity) < 0.02)
     {
@@ -68,4 +67,13 @@ std::tuple<double, double> motion_profile::compute(void)
     ) * _dT;
 
     return std::tuple<double, double> {_position, _velocity};
+}
+
+// This function is made with the magickest of values
+// found by making a linear function between pwm 250 = vel 0
+// and pwm 1999 = vel 1.55
+double vel2pwm(double velocity)
+{
+    double pwm = 1128.39 * velocity + 250.0;
+    return pwm;
 }
