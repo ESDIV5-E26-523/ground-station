@@ -2,14 +2,17 @@
 
 struct MotorDebugStatus
 {
-    double aziSetpoint;
-    double eleSetpoint;
+    double aziPidSetpoint;
+    double elePidSetpoint;
+    
+    double aziProfileSetpoint;
+    double eleProfileSetpoint;
 
     double aziPosition;
     double elePosition;
 
-    double aziOutput;
-    double eleOutput;
+    double aziPwm;
+    double elePwm;
 };
 
 void setupMotor(void);

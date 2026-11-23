@@ -1,5 +1,7 @@
 #include "motor_tasks.hpp"
 
+#include <algorithm>
+
 #include "stdio.h"
 
 #include "FreeRTOS.h"
@@ -9,6 +11,7 @@
 #include "motor/motor.hpp"
 #include "encoder/encoder_tasks.hpp"
 #include "stuPID/stuPID.hpp"
+#include "motion_profile/motion_profile.hpp"
 #include "queues/motor_cmd_queue.hpp"
 #include "config.hpp"
 
@@ -199,11 +202,26 @@ void motorControlTask(void *p)
         },
     });
 
+    motion_profile aziProfile({
+        .maxVelocity = config::motor::AZI_VEL_MAX,
+        .maxAcceleration = config::motor::AZI_ACC_MAX,
+        .dT = config::encoder::sampleTimeMs,
+    });
+
+    motion_profile eleProfile({
+        .maxVelocity = config::motor::ELE_VEL_MAX,
+        .maxAcceleration = config::motor::ELE_ACC_MAX,
+        .dT = config::encoder::sampleTimeMs,
+    });
+
     azi.init();
     ele.init();
 
     aziPID.setPoint(0);
     elePID.setPoint(0);
+
+    aziProfile.setPoint(0);
+    eleProfile.setPoint(0);
 
     TickType_t lastWake = xTaskGetTickCount();
 
@@ -215,8 +233,8 @@ void motorControlTask(void *p)
             switch (command.type)
             {
             case MotorCommand::Type::SetPoint:
-                aziPID.setPoint(command.position.azi);
-                elePID.setPoint(command.position.ele);
+                aziProfile.setPoint(command.position.azi);
+                eleProfile.setPoint(command.position.ele);
                 break;
 
             case MotorCommand::Type::SetAziPID:
@@ -239,27 +257,46 @@ void motorControlTask(void *p)
 
         EncoderPosition currentPos = getEncoderPosition();
 
-        double aziResult = aziPID.compute(currentPos.azi);
-        double eleResult = elePID.compute(currentPos.ele);
+        // get target position and velocity predicted by the profiles
+        std::tuple<double, double> aziTarget = aziProfile.compute();
+        std::tuple<double, double> eleTarget = eleProfile.compute();
+
+        // Set pid target position to the one the profile predicts
+        aziPID.setPoint(std::get<0>(aziTarget));
+        elePID.setPoint(std::get<0>(eleTarget));
+
+        // calculate feedforward pwm based on predicted velocity
+        double aziFfPwm = vel2pwm(std::get<1>(aziTarget));
+        double eleFfPwm = vel2pwm(std::get<1>(eleTarget));
+
+        // Fix the ff error with PID
+        double aziPidPwm = aziPID.compute(currentPos.azi);
+        double elePidPwm = elePID.compute(currentPos.ele);
+
+        // Calculate final pwm value
+        // Clamp it to the pwm range -1999 to 1999
+        double aziPwm = std::max(-1999.0, std::min(1999.0, aziFfPwm + aziPidPwm));
+        double elePwm = std::max(-1999.0, std::min(1999.0, eleFfPwm + elePidPwm));
+
 
         if (xSemaphoreTake(motorDebugMutex, 0) == pdTRUE)
         {
             motorDebugStatus.aziPosition = currentPos.azi;
             motorDebugStatus.elePosition = currentPos.ele;
 
-            motorDebugStatus.aziOutput = aziResult;
-            motorDebugStatus.eleOutput = eleResult;
+            motorDebugStatus.aziPwm = aziPwm;
+            motorDebugStatus.elePwm = elePwm;
 
-            motorDebugStatus.aziSetpoint = aziPID.getSetpoint();
-            motorDebugStatus.eleSetpoint = elePID.getSetpoint();
+            motorDebugStatus.aziPidSetpoint = aziPID.getSetpoint();
+            motorDebugStatus.elePidSetpoint = elePID.getSetpoint();
 
+            motorDebugStatus.aziProfileSetpoint = aziProfile.getSetpoint();
+            motorDebugStatus.eleProfileSetpoint = eleProfile.getSetpoint();
             xSemaphoreGive(motorDebugMutex);
         }
 
-        // set the speed equal to "how far" the pid says we are from the correct position
-        // todo replace with actual speed calculation
-        azi.setSpeed((std::int16_t)aziResult);
-        ele.setSpeed((std::int16_t)eleResult);
+        azi.setSpeed((std::int16_t)aziPwm);
+        ele.setSpeed((std::int16_t)elePwm);
 
         xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::encoder::sampleTimeMs));
     }

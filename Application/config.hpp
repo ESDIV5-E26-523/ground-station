@@ -32,10 +32,16 @@ namespace config
         constexpr double AZI_KI = 0.0;
         constexpr double AZI_KD = 0.0;
 
+        constexpr double AZI_VEL_MAX = 1.55;
+        constexpr double AZI_ACC_MAX = 0.2;
+
         // todo these parameters are scuffed, but work change them into something real and calculated
         constexpr double ELE_KP = 500.0;
         constexpr double ELE_KI = 0.0;
         constexpr double ELE_KD = 0.0;
+
+        constexpr double ELE_VEL_MAX = 1.55;
+        constexpr double ELE_ACC_MAX = 0.2;
 
         constexpr std::uint32_t PWM_FREQ =  20000;
     } // namespace motor

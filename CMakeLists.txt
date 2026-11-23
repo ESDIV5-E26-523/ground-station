@@ -65,6 +65,7 @@ target_sources(ground_station PRIVATE
     Application/motor/motor_tasks.cpp
     Application/encoder/encoder_tasks.cpp
     Application/stuPID/stuPID.cpp
+    Application/motion_profile/motion_profile.cpp
 )
 
 target_include_directories(ground_station PRIVATE
