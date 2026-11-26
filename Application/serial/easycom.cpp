@@ -64,7 +64,8 @@ constexpr std::array cmdTable{
     Command{"HELP", cmd_listCommands},      // Print all implemented commands
     Command{"SDBG", cmd_exitDebug},         // Stop Debugging task
     Command{"DBG", cmd_enterDebug},         // Start Debugging task
-    Command{"PID", cmd_notImplemented},     // Set PID Parameters
+    Command{"PAZ", cmd_setAzimuthPID},     // Set PID Parameters for EL
+    Command{"PEL", cmd_setElevationPID},     // Set PID parameters for AZ
     Command{"CAL", cmd_calibrate},          // Reset encoder position, call when at 0,0
     Command{"LAZ", cmd_logAzimuth},         // move while logging
     Command{"LEL", cmd_logElevation},       // move while logging
@@ -281,7 +282,7 @@ void cmd_setAzimuthPID(const char* arg, size_t len)
     if (len != 17)
     {
         printf("wrong amount of arguments, got %u\n", len);
-        printf("Usage: 'PAZpp.pp ii.ii dd.dd'\n");
+        printf("Usage: 'PAZpp.pp,ii.ii,dd.dd'\n");
         return;
     }
 
@@ -319,7 +320,7 @@ void cmd_setElevationPID(const char* arg, size_t len)
     if (len != 17)
     {
         printf("wrong amount of arguments, got %u\n", len);
-        printf("Usage: 'PELpp.pp ii.ii dd.dd'\n");
+        printf("Usage: 'PELpp.pp,ii.ii,dd.dd'\n");
         return;
     }
 

@@ -14,29 +14,37 @@
 
 void encoderSampleTask(void *p);
 
-// Atomic so we can read/write in interrupts
+// Yes this looks fucking insane, but it does make great sense.
 std::atomic<std::int32_t> aziCount(0);
 std::atomic<std::int32_t> eleCount(0);
 
-// from https://forums.raspberrypi.com/viewtopic.php?t=314186#p1881898
-void gpioCallback(uint gpio, std::uint32_t eventMask) //TODO: Make real quadrature encoder... measure rising and falling on both edges.... :D
+static constexpr std::int8_t QDEC[16] = {
+     0, +1, -1,  0,
+    -1,  0,  0, +1,
+    +1,  0,  0, -1,
+     0, -1, +1,  0
+};
+
+static std::uint8_t aziPrev = 0;   
+static std::uint8_t elePrev = 0;
+
+static inline void updateAxis(std::atomic<std::int32_t>& count, std::uint8_t& prev,
+                              std::uint32_t all, uint pinA, uint pinB)
 {
-    if (gpio == config::encoder::AZI_A)
-    {
-        aziCount.fetch_add(
-            (gpio_get(config::encoder::AZI_B)<<1)-1, // Only outputs logic 0 or 1, bitshift multiplies with 2, then minus one to get direction 1 or -1
-            std::memory_order_relaxed
-        );
-        return;
-    }
-    if (gpio == config::encoder::ELE_A)
-    {
-        eleCount.fetch_add(
-            (gpio_get(config::encoder::ELE_B)<<1)-1, // ^ same as upstairs
-            std::memory_order_relaxed
-        );
-        return;
-    }
+    const std::uint8_t cur = (((all >> pinA) & 1u) << 1) | ((all >> pinB) & 1u);
+    const std::int8_t step = QDEC[(prev << 2) | cur];
+    prev = cur;
+    if (step != 0) count.fetch_add(step, std::memory_order_relaxed);
+}
+
+// from https://forums.raspberrypi.com/viewtopic.php?t=314186#p1881898 (some of it)!
+void gpioCallback(uint gpio, std::uint32_t eventMask)
+{
+    const std::uint32_t all = gpio_get_all();   // one snapshot of all pins
+    if (gpio == config::encoder::AZI_A || gpio == config::encoder::AZI_B)
+        updateAxis(aziCount, aziPrev, all, config::encoder::AZI_A, config::encoder::AZI_B);
+    else if (gpio == config::encoder::ELE_A || gpio == config::encoder::ELE_B)
+        updateAxis(eleCount, elePrev, all, config::encoder::ELE_A, config::encoder::ELE_B);
 }
 
 EncoderPosition getEncoderPosition()
@@ -69,8 +77,16 @@ void setupEncoder(void)
     gpio_pull_down(config::encoder::ELE_B);
 
     // Register callback function for the triggering A pins on the encoder
-    gpio_set_irq_enabled_with_callback(config::encoder::AZI_A, GPIO_IRQ_EDGE_RISE, true, &gpioCallback);
-    gpio_set_irq_enabled(config::encoder::ELE_A, GPIO_IRQ_EDGE_RISE, true);
+    constexpr std::uint32_t BOTH = GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL;
+
+    const std::uint32_t all = gpio_get_all();   // real starting state
+    aziPrev = (((all >> config::encoder::AZI_A) & 1u) << 1) | ((all >> config::encoder::AZI_B) & 1u);
+    elePrev = (((all >> config::encoder::ELE_A) & 1u) << 1) | ((all >> config::encoder::ELE_B) & 1u);
+
+    gpio_set_irq_enabled_with_callback(config::encoder::AZI_A, BOTH, true, &gpioCallback);
+    gpio_set_irq_enabled(config::encoder::AZI_B, BOTH, true);
+    gpio_set_irq_enabled(config::encoder::ELE_A, BOTH, true);
+    gpio_set_irq_enabled(config::encoder::ELE_B, BOTH, true);
 
 
     printf("setting up Encoder tasks\n");

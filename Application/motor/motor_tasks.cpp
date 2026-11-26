@@ -109,7 +109,7 @@ void motorEndstopTask(void *p)
 
     MotorCommand cmd = {
         .type = MotorCommand::Type::SetPoint,
-        .position = {.azi = 0, .ele = 2100},
+        .position = {.azi = 0, .ele = 8400},
     };
     motorCommandQueueSend(cmd);
 
@@ -130,7 +130,7 @@ void motorEndstopTask(void *p)
     // Elevation has roughly 1950 encoder pulses between the endstops so this ensures we reach the endstop
     // Also not strictly necessary to find both endstops, but it might come in handy ig
     
-    cmd.position = {.azi = 0, .ele = maxEle - 2100};
+    cmd.position = {.azi = 0, .ele = maxEle - 8400};
     motorCommandQueueSend(cmd);
 
     while (1)
@@ -266,8 +266,8 @@ void motorControlTask(void *p)
         elePID.setPoint(std::get<0>(eleTarget));
 
         // calculate feedforward pwm based on predicted velocity
-        double aziFfPwm = vel2pwm(std::get<1>(aziTarget));
-        double eleFfPwm = vel2pwm(std::get<1>(eleTarget));
+        double aziFfPwm = vel2pwm(std::get<1>(aziTarget), config::motor::AZI_VEL_FULL_PWM);
+        double eleFfPwm = vel2pwm(std::get<1>(eleTarget), config::motor::ELE_VEL_FULL_PWM);
 
         // Fix the ff error with PID
         double aziPidPwm = aziPID.compute(currentPos.azi);

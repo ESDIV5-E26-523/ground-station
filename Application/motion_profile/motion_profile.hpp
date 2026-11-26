@@ -10,7 +10,7 @@ class motion_profile
 private:
     double _maxVelocity;
     double _maxAcceleration;
-    std::uint32_t _dT;
+    double _dT;
 
     double _setpoint;
     double _velocity;
@@ -20,7 +20,7 @@ public:
     {
         double maxVelocity;
         double maxAcceleration;
-        std::uint32_t dT;
+        double dT;
     };
 
     motion_profile(motion_profile::InitParam init);
@@ -33,4 +33,4 @@ public:
 
 };
 
-double vel2pwm(double velocity);
+double vel2pwm(double velocity, double velAtFullPwm);

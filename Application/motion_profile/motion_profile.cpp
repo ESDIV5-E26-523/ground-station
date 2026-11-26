@@ -54,7 +54,7 @@ std::tuple<double, double> motion_profile::compute(void)
     );
 
     double desiredDeltaV = desiredVelocity - _velocity;
-    double maxDeltaV = _maxAcceleration * _dT;
+    double maxDeltaV = _maxAcceleration * (_dT/1000);
 
     double deltaV = std::max(-maxDeltaV, std::min(maxDeltaV, desiredDeltaV));
 
@@ -64,7 +64,7 @@ std::tuple<double, double> motion_profile::compute(void)
 
     _position += (
         (oldVelocity + _velocity) / 2
-    ) * _dT;
+    ) * (_dT/1000);
 
     return std::tuple<double, double> {_position, _velocity};
 }
@@ -72,8 +72,12 @@ std::tuple<double, double> motion_profile::compute(void)
 // This function is made with the magickest of values
 // found by making a linear function between pwm 250 = vel 0
 // and pwm 1999 = vel 1.55
-double vel2pwm(double velocity)
+double vel2pwm(double velocity, double velAtFullPwm)
 {
-    double pwm = 1128.39 * velocity + 250.0;
-    return pwm;
-}
+    constexpr double PWM_MIN = 250.0, PWM_MAX = 1999.0;
+    const double slope = (PWM_MAX - PWM_MIN) / velAtFullPwm;
+
+    const double speed = std::abs(velocity);
+    if (speed < 0.02 * velAtFullPwm) return 0.0;    // must stay above the profile's snap threshold
+    return std::copysign(std::min(PWM_MIN + slope * speed, PWM_MAX), velocity);
+} 
