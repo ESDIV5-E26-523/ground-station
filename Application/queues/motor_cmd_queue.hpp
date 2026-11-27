@@ -12,6 +12,7 @@ struct MotorCommand
         SetPoint,
         SetAziPID,
         SetElePID,
+        Calibrate
     };
 
     Type type;

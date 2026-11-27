@@ -252,6 +252,12 @@ void motorControlTask(void *p)
                         .Kd = command.pid.Kd,
                     });
                 break;
+
+            case MotorCommand::Type::Calibrate:
+                    resetEncoderPosition();
+                    aziProfile.reset(0);
+                    eleProfile.reset(0);
+                break;
             }
         }
 

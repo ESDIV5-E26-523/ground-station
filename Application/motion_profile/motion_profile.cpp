@@ -81,3 +81,10 @@ double vel2pwm(double velocity, double velAtFullPwm)
     if (speed < 0.02 * velAtFullPwm) return 0.0;    // must stay above the profile's snap threshold
     return std::copysign(std::min(PWM_MIN + slope * speed, PWM_MAX), velocity);
 } 
+
+void motion_profile::reset(double position)
+{
+    _position = position;
+    _setpoint = position;
+    _velocity = 0.0;
+}

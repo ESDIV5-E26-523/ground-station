@@ -266,20 +266,17 @@ void cmd_calibrate(const char* arg, size_t len)
 {
     setPoint.ele = 0;
     setPoint.azi = 0;
-    
     MotorCommand cmd = {
-        .type = MotorCommand::Type::SetPoint,
-        .position = setPoint,
+        .type = MotorCommand::Type::Calibrate
     };
     // yes i know this might fail, but the motor consumer task should be that much faster
     // I will buy 1 (one) beer if im proven wrong here
     motorCommandQueueSend(cmd);
-    resetEncoderPosition();
 }
 
 void cmd_setAzimuthPID(const char* arg, size_t len)
 {
-    if (len != 17)
+    if (len != 17) // bad solution, but works.
     {
         printf("wrong amount of arguments, got %u\n", len);
         printf("Usage: 'PAZpp.pp,ii.ii,dd.dd'\n");
@@ -317,7 +314,7 @@ void cmd_setAzimuthPID(const char* arg, size_t len)
 
 void cmd_setElevationPID(const char* arg, size_t len)
 {
-    if (len != 17)
+    if (len != 17)//Again, poor implementation but works. 
     {
         printf("wrong amount of arguments, got %u\n", len);
         printf("Usage: 'PELpp.pp,ii.ii,dd.dd'\n");

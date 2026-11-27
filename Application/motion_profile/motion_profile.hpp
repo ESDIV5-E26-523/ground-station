@@ -24,7 +24,7 @@ public:
     };
 
     motion_profile(motion_profile::InitParam init);
-
+    void reset(double position);
     void setPoint(double point);
 
     std::tuple<double, double> getOutput(void) const;
@@ -34,3 +34,5 @@ public:
 };
 
 double vel2pwm(double velocity, double velAtFullPwm);
+
+
