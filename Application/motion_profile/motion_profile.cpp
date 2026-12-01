@@ -36,7 +36,7 @@ std::tuple<double, double> motion_profile::compute(void)
     double error = _setpoint - _position;
     double distance = std::abs(error);
 
-    // Get the sign of the error - used to determine which way to accelerate
+    // Get the sign of the error
     double direction = std::signbit(error) ? -1.0 : 1.0;
 
     if (distance < 0.05 && std::abs(_velocity) < 0.02)

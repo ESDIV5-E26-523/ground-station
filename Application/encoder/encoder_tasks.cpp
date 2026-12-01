@@ -14,7 +14,7 @@
 
 void encoderSampleTask(void *p);
 
-// Yes this looks fucking insane, but it does make great sense.
+// Yes this looks insane, but it does make great sense.
 std::atomic<std::int32_t> aziCount(0);
 std::atomic<std::int32_t> eleCount(0);
 
