@@ -7,11 +7,14 @@
 
 #include "FreeRTOS.h"
 #include "task.h"
+#include "queue.h"
 
 #include "encoder/encoder_tasks.hpp"
 #include "motor/motor_tasks.hpp"
 
 #include "config.hpp"
+
+#include "pico/time.h"
 
 
 void serialDebugTask(void *p);
@@ -20,6 +23,7 @@ void serialLogTask(void *p);
 namespace
 {
     TaskHandle_t debugTask = nullptr;
+    volatile bool stopDebug = false;   // set by deleteDebug(), the task ends itself
 }
 
 bool setupDebug()
@@ -28,6 +32,7 @@ bool setupDebug()
     {
         return false;
     }
+    stopDebug = false;
     BaseType_t result = xTaskCreate(
         serialDebugTask,
         "DebugThread",
@@ -46,6 +51,8 @@ bool setupLogging()
     {
         return false;
     }
+    stopDebug = false;
+    xQueueReset(getMotorLogQueue());   // drop samples from before the log started
     BaseType_t result = xTaskCreate(
         serialLogTask,
         "LogThread",
@@ -64,10 +71,9 @@ bool deleteDebug()
     {
         return false;
     }
-    TaskHandle_t task = debugTask;
-    debugTask = nullptr;
-
-    vTaskDelete(task);
+    // Do not vTaskDelete another task: if it holds a mutex, the mutex stays locked forever.
+    // The task sees the flag and deletes itself at a safe point.
+    stopDebug = true;
     return true;
 }
 
@@ -76,7 +82,7 @@ void serialDebugTask(void *p)
     TickType_t lastWake = xTaskGetTickCount();
     MotorDebugStatus motorStatus{};
 
-    while(1)
+    while (!stopDebug)
     {
         getMotorDebugStatus(motorStatus);
 
@@ -118,14 +124,17 @@ void serialDebugTask(void *p)
         
         xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(500));
     }
+
+    debugTask = nullptr;
+    vTaskDelete(NULL);
 }
 
 void serialLogTask(void *p)
 {
-    TickType_t lastWake = xTaskGetTickCount();
-    MotorDebugStatus motorStatus{};
+    MotorDebugStatus status{};
 
-    printf("encoderAZI;"
+    printf("t_us;"
+        "encoderAZI;"
         "encoderELE;"
         "setpointProfileAZI;"
         "setpointProfileELE;"
@@ -135,20 +144,25 @@ void serialLogTask(void *p)
         "pwmELE\n"
     );
 
-    while(1)
+    while (!stopDebug)
     {
-        getMotorDebugStatus(motorStatus);
-        printf("%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
-            motorStatus.aziPosition,
-            motorStatus.elePosition,
-            motorStatus.aziProfileSetpoint,
-            motorStatus.eleProfileSetpoint,
-            motorStatus.aziPidSetpoint,
-            motorStatus.elePidSetpoint,
-            motorStatus.aziPwm,
-            motorStatus.elePwm
-        );
-
-        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(20));
+        // The motor task puts every sample in the queue, so none are lost if printf is slow
+        if (xQueueReceive(getMotorLogQueue(), &status, pdMS_TO_TICKS(100)) == pdTRUE)
+        {
+            printf("%llu;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
+                (unsigned long long)status.t_us,
+                status.aziPosition,
+                status.elePosition,
+                status.aziProfileSetpoint,
+                status.eleProfileSetpoint,
+                status.aziPidSetpoint,
+                status.elePidSetpoint,
+                status.aziPwm,
+                status.elePwm
+            );
+        }
     }
+
+    debugTask = nullptr;
+    vTaskDelete(NULL);
 }

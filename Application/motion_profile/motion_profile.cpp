@@ -75,7 +75,7 @@ std::tuple<double, double> motion_profile::compute(void)
 double vel2pwm(double velocity, double velAtFullPwm)
 {
     constexpr double PWM_MIN = 250.0, PWM_MAX = 1999.0;
-    const double slope = (PWM_MAX - PWM_MIN) / velAtFullPwm;
+    const double slope = (PWM_MAX - PWM_MIN) / (velAtFullPwm);
 
     const double speed = std::abs(velocity);
     if (speed < 0.02 * velAtFullPwm) return 0.0;    // must stay above the profile's snap threshold

@@ -7,7 +7,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
-
+#include "pico/time.h"
 #include "motor/motor.hpp"
 #include "encoder/encoder_tasks.hpp"
 #include "stuPID/stuPID.hpp"
@@ -25,6 +25,8 @@ namespace
 
     TaskHandle_t controlTask;
     TaskHandle_t endstopTask;
+
+    QueueHandle_t motorLogQueue;
 
     motor azi({
         .pwmForwardPin  = config::motor::AZI_F_PWM,
@@ -47,8 +49,8 @@ void setupMotor(void)
     printf("setting up Motor tasks\n");
 
     motorDebugMutex = xSemaphoreCreateMutex();
+    motorLogQueue = xQueueCreate(128, sizeof(MotorDebugStatus));   // about 9 kB, 2.5 s of samples
 
-    
     xTaskCreate(
         motorControlTask,
         "MotorThread",
@@ -73,6 +75,11 @@ void homeMotors(void)
     );
 }
 
+
+QueueHandle_t getMotorLogQueue()
+{
+    return motorLogQueue;
+}
 
 bool getMotorDebugStatus(MotorDebugStatus& status)
 {
@@ -262,6 +269,7 @@ void motorControlTask(void *p)
         }
 
         EncoderPosition currentPos = getEncoderPosition();
+        std::uint64_t tSample = time_us_64();
 
         // get target position and velocity predicted by the profiles
         std::tuple<double, double> aziTarget = aziProfile.compute();
@@ -285,21 +293,30 @@ void motorControlTask(void *p)
         double elePwm = std::max(-1999.0, std::min(1999.0, eleFfPwm + elePidPwm));
 
 
+        MotorDebugStatus status{};
+        status.t_us = tSample;
+
+        status.aziPosition = currentPos.azi;
+        status.elePosition = currentPos.ele;
+
+        status.aziPwm = aziPwm;
+        status.elePwm = elePwm;
+
+        status.aziPidSetpoint = aziPID.getSetpoint();
+        status.elePidSetpoint = elePID.getSetpoint();
+
+        status.aziProfileSetpoint = aziProfile.getSetpoint();
+        status.eleProfileSetpoint = eleProfile.getSetpoint();
+
+        // latest value for the DBG screen
         if (xSemaphoreTake(motorDebugMutex, 0) == pdTRUE)
         {
-            motorDebugStatus.aziPosition = currentPos.azi;
-            motorDebugStatus.elePosition = currentPos.ele;
-
-            motorDebugStatus.aziPwm = aziPwm;
-            motorDebugStatus.elePwm = elePwm;
-
-            motorDebugStatus.aziPidSetpoint = aziPID.getSetpoint();
-            motorDebugStatus.elePidSetpoint = elePID.getSetpoint();
-
-            motorDebugStatus.aziProfileSetpoint = aziProfile.getSetpoint();
-            motorDebugStatus.eleProfileSetpoint = eleProfile.getSetpoint();
+            motorDebugStatus = status;
             xSemaphoreGive(motorDebugMutex);
         }
+
+        // every sample for the log. Timeout 0, so the control loop is never delayed
+        xQueueSend(motorLogQueue, &status, 0);
 
         azi.setSpeed((std::int16_t)aziPwm);
         ele.setSpeed((std::int16_t)elePwm);

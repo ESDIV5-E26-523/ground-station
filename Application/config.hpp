@@ -10,8 +10,8 @@ namespace config
     namespace version
     {
         constexpr std::uint8_t mayor =      0;
-        constexpr std::uint8_t minor =      2;
-        constexpr std::uint8_t bugfix =     0;
+        constexpr std::uint8_t minor =      4;
+        constexpr std::uint8_t bugfix =     4;
     } // namespace version
     
 
@@ -45,22 +45,22 @@ namespace config
         constexpr std::uint32_t ELE_R_EN =  4;
 
         // todo these parameters are scuffed, but work change them into something real and calculated
-        constexpr double AZI_KP = 5.0; // Default
+        constexpr double AZI_KP = 95.0; // Default
         constexpr double AZI_KI = 0.0;
         constexpr double AZI_KD = 0.0;
 
         constexpr double AZI_VEL_FULL_PWM = 1.55 * encoder::AZI_PULSE_PER_DEG;   // 62 counts/s
-        constexpr double AZI_VEL_MAX = 0.8 * encoder::AZI_PULSE_PER_DEG; // Limit max speed..
-        constexpr double AZI_ACC_MAX = 0.2 * encoder::AZI_PULSE_PER_DEG;
+        constexpr double AZI_VEL_MAX = 0.8 * AZI_VEL_FULL_PWM; // Limit speed... Correctly
+        constexpr double AZI_ACC_MAX = 2 * encoder::AZI_PULSE_PER_DEG; // Faster ramp
 
         // todo these parameters are scuffed, but work change them into something real and calculated
-        constexpr double ELE_KP = 5.0; // Default 
+        constexpr double ELE_KP = 95.0; // Default 
         constexpr double ELE_KI = 0.0;
         constexpr double ELE_KD = 0.0;
 
-        constexpr double ELE_VEL_FULL_PWM = 1.55 * encoder::AZI_PULSE_PER_DEG;   // 62 counts/s
-        constexpr double ELE_VEL_MAX = 0.8 * encoder::AZI_PULSE_PER_DEG; // Limit max speed..
-        constexpr double ELE_ACC_MAX = 0.2 * encoder::AZI_PULSE_PER_DEG;
+        constexpr double ELE_VEL_FULL_PWM = 1.55 * encoder::ELE_PULSE_PER_DEG;   // 62 counts/s
+        constexpr double ELE_VEL_MAX = 0.8 * ELE_VEL_FULL_PWM; // Limit max speed..
+        constexpr double ELE_ACC_MAX = 2 * encoder::ELE_PULSE_PER_DEG; // Faster ramp
 
         constexpr std::uint32_t PWM_FREQ =  20000;
     } // namespace motor
