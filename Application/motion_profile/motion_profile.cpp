@@ -39,7 +39,7 @@ std::tuple<double, double> motion_profile::compute(void)
     // Get the sign of the error
     double direction = std::signbit(error) ? -1.0 : 1.0;
 
-    if (distance < 0.05 && std::abs(_velocity) < 0.02)
+    if (distance < 1.0 && std::abs(_velocity) < 2 * _maxAcceleration * (_dT/1000))
     {
         _position = _setpoint;
         _velocity = 0.0;

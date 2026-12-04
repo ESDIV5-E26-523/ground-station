@@ -11,7 +11,7 @@ namespace config
     {
         constexpr std::uint8_t mayor =      0;
         constexpr std::uint8_t minor =      4;
-        constexpr std::uint8_t bugfix =     4;
+        constexpr std::uint8_t bugfix =     6;
     } // namespace version
     
 
@@ -26,8 +26,9 @@ namespace config
 
         constexpr std::uint32_t ELE_A =     8;
         constexpr std::uint32_t ELE_B =     9;
-        constexpr std::uint32_t ELE_PULSE_PER_ROT = 14400; // 3600 cycles * 4 edges
-        constexpr std::uint32_t ELE_PULSE_PER_DEG = ELE_PULSE_PER_ROT/360;
+        constexpr double ELE_PULSE_PER_DEG = 42.5893;
+        constexpr double ELE_PULSE_PER_ROT = ELE_PULSE_PER_DEG * 360.0; // 3600 cycles * 4 edges
+        
 
         constexpr std::uint32_t sampleTimeMs = 20;
     } // namespace encoder
