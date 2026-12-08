@@ -109,12 +109,29 @@ void encoderSampleTask(void *p)
 
     while(1)
     {
-        // get pos at this timestamp
+        // Acquire current encoder positions
         EncoderPosition pos = getEncoderPosition();
 
-        // todo calculate position or smth idk
+        // Timestamp corresponding to the encoder measurement
+        std::uint64_t timestamp = time_us_64();
 
-        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::encoder::sampleTimeMs));
+        // Convert encoder counts to physical angles in degrees
+        double azi = static_cast<double>(pos.azi) /
+                     config::encoder::AZI_PULSE_PER_DEG;
+
+        double ele = static_cast<double>(pos.ele) /
+                     config::encoder::ELE_PULSE_PER_DEG;
+
+        // Transmit measured antenna position to Raspberry Pi
+        printf("POS,%llu,%.3f,%.3f\n",
+               static_cast<unsigned long long>(timestamp),
+               azi,
+               ele);
+
+        // Maintain periodic encoder sampling
+        xTaskDelayUntil(
+            &lastWake,
+            pdMS_TO_TICKS(config::encoder::sampleTimeMs)
+        );
     }
-
 }
