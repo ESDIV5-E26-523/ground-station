@@ -10,26 +10,22 @@ namespace config
     namespace version
     {
         constexpr std::uint8_t mayor =      0;
-        constexpr std::uint8_t minor =      4;
-        constexpr std::uint8_t bugfix =     6;
+        constexpr std::uint8_t minor =      5;
+        constexpr std::uint8_t bugfix =     3;
     } // namespace version
     
-
-    
-
     namespace encoder
     {
         constexpr std::uint32_t AZI_A =     10;
         constexpr std::uint32_t AZI_B =     11;
-        constexpr std::uint32_t AZI_PULSE_PER_ROT = 14400; // 3600 cycles * 4 edges
-        constexpr std::uint32_t AZI_PULSE_PER_DEG = AZI_PULSE_PER_ROT/360; // 40
+        constexpr double AZI_PULSE_PER_DEG = 43.7; // 40
+        constexpr double AZI_PULSE_PER_ROT = AZI_PULSE_PER_DEG * 360.0; // 3600 cycles * 4 edges
 
         constexpr std::uint32_t ELE_A =     8;
         constexpr std::uint32_t ELE_B =     9;
         constexpr double ELE_PULSE_PER_DEG = 42.5893;
         constexpr double ELE_PULSE_PER_ROT = ELE_PULSE_PER_DEG * 360.0; // 3600 cycles * 4 edges
         
-
         constexpr std::uint32_t sampleTimeMs = 20;
     } // namespace encoder
 
@@ -46,7 +42,7 @@ namespace config
         constexpr std::uint32_t ELE_R_EN =  4;
 
         // todo these parameters are scuffed, but work change them into something real and calculated
-        constexpr double AZI_KP = 95.0; // Default
+        constexpr double AZI_KP = 110.0; // Default
         constexpr double AZI_KI = 0.0;
         constexpr double AZI_KD = 0.0;
 
@@ -55,7 +51,7 @@ namespace config
         constexpr double AZI_ACC_MAX = 2 * encoder::AZI_PULSE_PER_DEG; // Faster ramp
 
         // todo these parameters are scuffed, but work change them into something real and calculated
-        constexpr double ELE_KP = 95.0; // Default 
+        constexpr double ELE_KP = 110.0; // Default 
         constexpr double ELE_KI = 0.0;
         constexpr double ELE_KD = 0.0;
 
