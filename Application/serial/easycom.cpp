@@ -1,4 +1,5 @@
 #include "easycom.hpp"
+#include "hardware/timer.h"
 
 #include <array>
 #include <cstring>
@@ -74,6 +75,7 @@ constexpr std::array cmdTable{
     // EASYCOMM II
     Command{"AZ", cmd_azimuth},      // Azimuth		        number - 1 decimal place (XXX.X)
     Command{"EL", cmd_elevation},    // Elevation		    number - 1 decimal place (YYY.Y)
+    Command{"GET_POS", cmd_getPosition},
 
     Command{"UP", cmd_notImplemented},  // Uplink freq		    in Hertz
     Command{"DN", cmd_notImplemented},  // Downlink freq	    in Hertz
@@ -102,6 +104,25 @@ constexpr std::array cmdTable{
 
 
 EncoderPosition setPoint = {0,0};
+
+
+void cmd_getPosition(const char*, size_t len)
+{
+    if (len != 0)
+    {
+        printf("ERR,GET_POS_ARGUMENT\n");
+        return;
+    }
+
+    const EncoderPosition pos = getEncoderPosition();
+    const auto tUs = time_us_64();
+
+    const double az = (double)pos.azi / (double)config::encoder::AZI_PULSE_PER_DEG;
+    const double el = (double)pos.ele / (double)config::encoder::ELE_PULSE_PER_DEG;
+
+    printf("POS,%llu,%.3f,%.3f\n",
+           static_cast<unsigned long long>(tUs), az, el);
+}
 
 void cmd_azimuth(const char* arg, size_t len)
 {
