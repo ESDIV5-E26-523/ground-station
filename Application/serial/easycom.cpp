@@ -48,6 +48,8 @@ void cmd_logElevation(const char* arg, size_t len);
 void cmd_listCommands(const char* arg, size_t len);
 void cmd_notImplemented(const char* arg, size_t len);
 
+void cmd_getPosition(const char*, size_t len);
+
 
 using CommandFunc = void (*)(const char* arg, std::size_t len);
 
