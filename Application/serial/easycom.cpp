@@ -60,6 +60,7 @@ struct Command
 //! Due to the (lazy) way the command handler is implemented, the command table must be sorted from longest command to shortest
 constexpr std::array cmdTable{
     // Custom commands
+    Command{"GET_POS", cmd_getPosition}, // See function
     Command{"STOP", cmd_stopAll},    // Stop Azimuth and Elevation
     Command{"HOME", cmd_homeMotors},        // Move both axes to zero position
     Command{"HELP", cmd_listCommands},      // Print all implemented commands
@@ -75,7 +76,7 @@ constexpr std::array cmdTable{
     // EASYCOMM II
     Command{"AZ", cmd_azimuth},      // Azimuth		        number - 1 decimal place (XXX.X)
     Command{"EL", cmd_elevation},    // Elevation		    number - 1 decimal place (YYY.Y)
-    Command{"GET_POS", cmd_getPosition},
+    
 
     Command{"UP", cmd_notImplemented},  // Uplink freq		    in Hertz
     Command{"DN", cmd_notImplemented},  // Downlink freq	    in Hertz
