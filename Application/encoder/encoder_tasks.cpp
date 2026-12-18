@@ -14,11 +14,13 @@
 
 void encoderSampleTask(void *p);
 
-// Yes this looks insane, but it does make great sense.
+// Thread-safe storage for azimuth and elevation encoder counts.
 std::atomic<std::int32_t> aziCount(0);
 std::atomic<std::int32_t> eleCount(0);
 
-// This is a Look-up-table. Each index corresponds to how the previous and current position state relate. If its +1 it means a travel forwards, if its -1 its travel backwards, if its 0 its no movement or illegal jump. 
+// This is a Look-up-table. Each index corresponds to how the previous and 
+//current position state relate. If its +1 it means a travel forwards, 
+//if its -1 its travel backwards, if its 0 its no movement or illegal jump. 
 static constexpr std::int8_t QDEC[16] = {
      0, +1, -1,  0,
     -1,  0,  0, +1,
