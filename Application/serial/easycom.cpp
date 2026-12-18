@@ -50,6 +50,11 @@ void cmd_notImplemented(const char* arg, size_t len);
 
 void cmd_getPosition(const char*, size_t len);
 
+void cmd_getCounts(const char*, size_t len);
+void cmd_azimuthCounts(const char* arg, size_t len);
+void cmd_elevationCounts(const char* arg, size_t len);
+
+
 
 using CommandFunc = void (*)(const char* arg, std::size_t len);
 
@@ -63,6 +68,7 @@ struct Command
 constexpr std::array cmdTable{
     // Custom commands
     Command{"GET_POS", cmd_getPosition}, // See function
+    Command{"GET_CNT", cmd_getCounts}, // Get everything
     Command{"STOP", cmd_stopAll},    // Stop Azimuth and Elevation
     Command{"HOME", cmd_homeMotors},        // Move both axes to zero position
     Command{"HELP", cmd_listCommands},      // Print all implemented commands
@@ -73,8 +79,8 @@ constexpr std::array cmdTable{
     Command{"CAL", cmd_calibrate},          // Reset encoder position, call when at 0,0
     Command{"LAZ", cmd_logAzimuth},         // move while logging
     Command{"LEL", cmd_logElevation},       // move while logging
-
-
+    Command{"AZC", cmd_azimuthCounts},      // Move specific counts for AZ
+    Command{"ELC", cmd_elevationCounts},    // Move specific counts for EL
     // EASYCOMM II
     Command{"AZ", cmd_azimuth},      // Azimuth		        number - 1 decimal place (XXX.X)
     Command{"EL", cmd_elevation},    // Elevation		    number - 1 decimal place (YYY.Y)
@@ -120,10 +126,10 @@ void cmd_getPosition(const char*, size_t len)
     const EncoderPosition pos = getEncoderPosition();
     const auto tUs = time_us_64();
 
-    const double az = (double)pos.azi / (double)config::encoder::AZI_PULSE_PER_DEG;
+    const double az = (double)pos.azi / (double)config::encoder::AZI_PULSE_PER_DEG; 
     const double el = (double)pos.ele / (double)config::encoder::ELE_PULSE_PER_DEG;
 
-    printf("POS,%llu,%.3f,%.3f\n",
+    printf("POS,%llu,%.3f,%.3f\n", //BTW only needs to be 1 digit precision (i.e. ff.f), as that is what the command can give
            static_cast<unsigned long long>(tUs), az, el);
 }
 
@@ -145,6 +151,30 @@ void cmd_azimuth(const char* arg, size_t len)
     };
     // yes i know this might fail, but the motor consumer task should be that much faster
     // I will buy 1 (one) beer if im proven wrong here
+    motorCommandQueueSend(cmd);
+}
+
+void cmd_getCounts(const char*, size_t len)
+{
+    if (len != 0) { printf("ERR,GET_CNT_ARGUMENT\n"); return; }
+    const EncoderPosition pos = getEncoderPosition();
+    printf("CNT,%llu,%ld,%ld\n", static_cast<unsigned long long>(time_us_64()),
+           (long)pos.azi, (long)pos.ele);
+}
+
+void cmd_azimuthCounts(const char* arg, size_t len)
+{
+    if (len == 0) { printf("ERR,AZC_ARGUMENT\n"); return; }
+    setPoint.azi = (std::int32_t)std::atol(arg);
+    MotorCommand cmd = { .type = MotorCommand::Type::SetPoint, .position = setPoint };
+    motorCommandQueueSend(cmd);
+}
+
+void cmd_elevationCounts(const char* arg, size_t len)
+{
+    if (len == 0) { printf("ERR,ELC_ARGUMENT\n"); return; }
+    setPoint.ele = (std::int32_t)std::atol(arg);
+    MotorCommand cmd = { .type = MotorCommand::Type::SetPoint, .position = setPoint };
     motorCommandQueueSend(cmd);
 }
 
